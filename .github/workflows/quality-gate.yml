@@ -1,0 +1,17 @@
+name: Quality Gate
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    uses: jpurnell/quality-gate-swift/.github/workflows/quality-gate-reusable.yml@main
+    with:
+      checks: "all"
+      continue-on-failure: true
