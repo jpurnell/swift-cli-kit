@@ -87,7 +87,13 @@ public final class RealBackend: TerminalBackend, Sendable {
                 break
             }
         }
-        fflush(stdout)
+        // `fflush(nil)` rather than `fflush(stdout)`: on Glibc `stdout` is declared
+        // `extern FILE *stdout`, a mutable global, so naming it is a strict-concurrency
+        // error on Linux while Darwin imports it as immutable and says nothing. POSIX
+        // defines a null stream as "flush every open output stream", which is at least as
+        // strong as flushing this one — and the bytes above went out through write(2) on
+        // fd 1, which stdio never buffered.
+        fflush(nil)
     }
 
     /// Switches to the alternate screen buffer.
