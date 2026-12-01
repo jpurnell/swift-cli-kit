@@ -40,7 +40,7 @@ struct MenuRenderTests {
 
     @Test("visible rows byte-match the legacy default menu (no overflow)")
     func visibleParity() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
         let items = [
             Menu.MenuItem(label: "New File", keyHint: "Ctrl+N"),
             Menu.MenuItem(label: "Open", keyHint: "Ctrl+O"),
@@ -61,7 +61,7 @@ struct MenuRenderTests {
 
     @Test("overflow row shows the … glyph when items exceed height")
     func overflowIndicator() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
         let items = (1...6).map { Menu.MenuItem(label: "Item \($0)") }
         var frame = makeFrame(width: 12, height: 3)   // 6 items, 3 rows → truncated
         renderer.render(Menu(items: items, selectedIndex: 0).node(), into: &frame)
@@ -73,7 +73,7 @@ struct MenuRenderTests {
 
     @Test("ascii overflow uses the … ascii fallback")
     func overflowAscii() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalMono)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalMono)
         let items = (1...4).map { Menu.MenuItem(label: "x\($0)") }
         var frame = makeFrame(width: 8, height: 2)
         renderer.render(Menu(items: items, selectedIndex: 0).node(), into: &frame)

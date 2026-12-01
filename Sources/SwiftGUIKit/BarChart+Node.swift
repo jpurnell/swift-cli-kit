@@ -12,9 +12,9 @@ public extension BarChart {
     /// Each bar's label and value pass through; per-bar styles are dropped in
     /// favor of a single `color` role (the node is monochrome in v1). Layout
     /// params (`barWidth`, `barGap`, `max`, `showValues`) pass through unchanged.
-    /// - Parameter color: The color role for the bars (default: ``ColorRole/accent``).
+    /// - Parameter color: The color role for the bars (default: ``GUIColorRole/accent``).
     /// - Returns: A ``Node/barChart(bars:barWidth:barGap:max:showValues:color:)`` node.
-    func node(color: ColorRole = .accent) -> Node {
+    func node(color: GUIColorRole = .accent) -> Node {
         .barChart(
             bars: bars.map { BarValue(label: $0.label, value: $0.value) },
             barWidth: barWidth,

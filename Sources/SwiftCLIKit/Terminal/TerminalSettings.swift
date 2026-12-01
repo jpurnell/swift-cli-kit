@@ -8,6 +8,8 @@ import Foundation
 import Darwin
 #elseif canImport(Glibc)
 import Glibc
+#elseif canImport(Musl)
+import Musl
 #endif
 
 /// Persisted terminal preferences (color mode, render width, ASCII-only flag).
@@ -57,7 +59,7 @@ public struct TerminalSettings: Codable, Sendable {
             if ProcessInfo.processInfo.environment["NO_COLOR"] != nil {
                 return false
             }
-            #if canImport(Darwin) || canImport(Glibc)
+            #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
             return isatty(STDOUT_FILENO) != 0
             #else
             return false

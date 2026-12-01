@@ -20,9 +20,9 @@ public extension Tree {
     /// - Parameters:
     ///   - id: The interaction identifier (empty when non-interactive; the terminal
     ///     renderer ignores it, the SwiftUI renderer emits `.nodeSelected(id:_:)`).
-    ///   - itemColor: The text color role (default: ``ColorRole/label``).
+    ///   - itemColor: The text color role (default: ``GUIColorRole/label``).
     /// - Returns: A ``SwiftGUIKit/Node/tree(roots:expanded:selected:scrollOffset:indentWidth:itemColor:id:)`` node.
-    func node(id: String = "", itemColor: ColorRole = .label) -> SwiftGUIKit.Node {
+    func node(id: String = "", itemColor: GUIColorRole = .label) -> SwiftGUIKit.Node {
         func project(_ n: TreeNode) -> TreeDisplayNode {
             TreeDisplayNode(text: renderNode(n.value), id: n.id, children: n.children.map(project))
         }

@@ -110,3 +110,40 @@ public struct ResolvedMotion: Sendable, Equatable {
         self.durationMilliseconds = durationMilliseconds
     }
 }
+
+/// A rule resolved for the terminal: the glyph that draws it and the theme's thickness in points.
+public struct ResolvedRule: Sendable, Equatable {
+    /// The weight resolved.
+    public var weight: RuleWeight
+    /// The glyph one cell of the rule is drawn with.
+    public var glyph: String
+    /// The theme's thickness in points.
+    public var points: Double
+
+    /// Creates a resolved rule.
+    public init(weight: RuleWeight, glyph: String, points: Double) {
+        self.weight = weight
+        self.glyph = glyph
+        self.points = points
+    }
+}
+
+/// A title rule resolved for the terminal.
+public struct ResolvedTitleRule: Sendable, Equatable {
+    /// Where the rule is drawn.
+    public var placement: TitleRulePlacement
+    /// The glyph one cell of the rule is drawn with.
+    public var glyph: String
+    /// The colour role the rule is drawn in.
+    public var color: GUIColorRole
+    /// Blank rows between the rule and the title.
+    public var gapCells: Int
+
+    /// Creates a resolved title rule.
+    public init(placement: TitleRulePlacement, glyph: String, color: GUIColorRole, gapCells: Int) {
+        self.placement = placement
+        self.glyph = glyph
+        self.color = color
+        self.gapCells = gapCells
+    }
+}

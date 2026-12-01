@@ -15,7 +15,7 @@ private func gridsEqual(_ a: CellBuffer, _ b: CellBuffer, width: Int, height: In
     for y in 0..<height { for x in 0..<width where a[x, y] != b[x, y] { return false } }
     return true
 }
-private let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+private let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
 
 @Suite("Dropdown.node")
 struct DropdownNodeTests {

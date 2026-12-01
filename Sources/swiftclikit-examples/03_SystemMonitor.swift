@@ -75,7 +75,7 @@ enum SystemMonitor {
     /// Runs the tier.
     /// - Parameter rng: The generator behind the simulated CPU and network data.
     static func run(using rng: inout some RandomNumberGenerator) {
-        setvbuf(stdout, nil, _IONBF, 0)
+        disableStdoutBuffering()
 
         printIntro()
         waitForEnter()

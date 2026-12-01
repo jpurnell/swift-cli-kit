@@ -46,7 +46,7 @@ struct TableNodeTests {
 @Suite("Table parity (token→node→cell == legacy)")
 struct TableParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {

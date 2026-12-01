@@ -37,6 +37,9 @@ public struct KeyDecoder: Sendable {
     /// sequence decodes as `.unknown(0x1B)`.
     static let maxSequenceBytes = 64
 
+    /// The most bytes of an OSC colour reply's text (`11;rgb:ffff/ffff/ffff` is 21) before the rest is discarded to its terminator.
+    static let maxColorReplyBytes = 96
+
     /// Where the decoder is in a key's bytes.
     private enum State: Sendable {
         /// Between keys.
@@ -59,6 +62,14 @@ public struct KeyDecoder: Sendable {
         case paste(PasteBody, remaining: Int)
         /// Inside a UTF-8 sequence.
         case utf8(first: UInt8, remaining: Int, value: UInt32)
+        /// After `ESC ]`, checking that what follows is `10;` or `11;`: the bytes so far.
+        case oscPrefix([UInt8])
+        /// Inside a colour reply, with its text so far (from `10;` or `11;`).
+        case osc([UInt8])
+        /// Inside a colour reply, after an `ESC` that may begin its `ESC \` terminator.
+        case oscEscape([UInt8])
+        /// Discarding a colour reply longer than ``maxColorReplyBytes`` through its terminator.
+        case overlongOSC(sawEscape: Bool)
     }
 
     private var state: State = .ground
@@ -72,12 +83,29 @@ public struct KeyDecoder: Sendable {
     /// more is decoded.
     public private(set) var isFinished = false
 
+    /// Whether this decoder sets aside terminal colour replies (`ESC ] 10;…` and `ESC ] 11;…`) instead of reporting their bytes as
+    /// keys. Off by default, because some terminals send Alt-] as `ESC ]`: with it on, `ESC ]` not followed by `10;` or `11;` is
+    /// reported as a bare ``Key/escape`` and the `]` and the byte after it are dropped.
+    public let recognizesColorReplies: Bool
+
+    private var pendingReplies: [OSCColorReply] = []
+
     /// Creates a decoder.
-    /// - Parameter maxPasteBytes: The largest bracketed paste, in UTF-8 bytes, to deliver. A
-    ///   longer paste is refused whole, never truncated, and reported as ``Key/unknown(_:)``.
-    ///   Negative values are treated as zero. Defaults to ``KeyReader/defaultMaxPasteBytes``.
-    public init(maxPasteBytes: Int = KeyReader.defaultMaxPasteBytes) {
+    /// - Parameters:
+    ///   - maxPasteBytes: The largest bracketed paste, in UTF-8 bytes, to deliver. A
+    ///     longer paste is refused whole, never truncated, and reported as ``Key/unknown(_:)``.
+    ///     Negative values are treated as zero. Defaults to ``KeyReader/defaultMaxPasteBytes``.
+    ///   - recognizesColorReplies: Whether to set aside terminal colour replies; see ``recognizesColorReplies``.
+    public init(maxPasteBytes: Int = KeyReader.defaultMaxPasteBytes, recognizesColorReplies: Bool = false) {
         self.maxPasteBytes = max(0, maxPasteBytes)
+        self.recognizesColorReplies = recognizesColorReplies
+    }
+
+    /// The colour replies recognised so far, oldest first, and forgets them. Always empty unless ``recognizesColorReplies`` is on.
+    public mutating func takeColorReplies() -> [OSCColorReply] {
+        let replies = pendingReplies
+        pendingReplies.removeAll()
+        return replies
     }
 
     /// Decodes one byte.
@@ -107,6 +135,14 @@ public struct KeyDecoder: Sendable {
             return paste(body, remaining: remaining, byte)
         case let .utf8(first, remaining, value):
             return utf8(first: first, remaining: remaining, value: value, byte)
+        case .oscPrefix(let prefix):
+            return oscPrefix(prefix, byte)
+        case .osc(let text):
+            return osc(text, byte)
+        case .oscEscape(let text):
+            return oscEscape(text, byte)
+        case .overlongOSC(let sawEscape):
+            return discardOSC(sawEscape: sawEscape, byte)
         }
     }
 
@@ -137,6 +173,10 @@ public struct KeyDecoder: Sendable {
             return .unknown(0x1B)
         case .utf8(let first, _, _):
             return .unknown(first)
+        case .oscPrefix:
+            return .escape
+        case .osc, .oscEscape, .overlongOSC:
+            return nil   // a colour reply cut off by the end of input is nothing, not a key
         }
     }
 
@@ -181,6 +221,9 @@ public struct KeyDecoder: Sendable {
             return nil
         case 0x5B:
             state = .csiStart
+            return nil
+        case 0x5D where recognizesColorReplies:
+            state = .oscPrefix([])
             return nil
         default:
             // ESC followed by something other than '[' or 'O': a bare escape.
@@ -320,6 +363,63 @@ public struct KeyDecoder: Sendable {
         default: return .unknown(0x7E)
         }
     }
+    // MARK: - Colour replies
+
+    /// After `ESC ]`: only `10;` and `11;` begin a colour reply. Anything else is a bare escape, and the bytes read so far are dropped.
+    private mutating func oscPrefix(_ prefix: [UInt8], _ byte: UInt8) -> Key? {
+        let expected: Bool
+        switch prefix.count {
+        case 0: expected = byte == 0x31                      // '1'
+        case 1: expected = byte == 0x30 || byte == 0x31      // '0' or '1'
+        default: expected = byte == 0x3B                     // ';'
+        }
+        guard expected else {
+            state = .ground
+            return .escape
+        }
+        let next = prefix + [byte]
+        state = next.count == 3 ? .osc(next) : .oscPrefix(next)
+        return nil
+    }
+
+    private mutating func osc(_ text: [UInt8], _ byte: UInt8) -> Key? {
+        switch byte {
+        case 0x07:
+            finishColorReply(text)
+        case 0x1B:
+            state = .oscEscape(text)
+        default:
+            state = text.count >= Self.maxColorReplyBytes ? .overlongOSC(sawEscape: false) : .osc(text + [byte])
+        }
+        return nil
+    }
+
+    private mutating func oscEscape(_ text: [UInt8], _ byte: UInt8) -> Key? {
+        guard byte == 0x5C else {
+            // Not ESC \: a new escape sequence began inside the reply. Abandon the reply and decode that sequence as itself.
+            state = .escape
+            return escape(byte)
+        }
+        finishColorReply(text)
+        return nil
+    }
+
+    private mutating func discardOSC(sawEscape: Bool, _ byte: UInt8) -> Key? {
+        if sawEscape {
+            if byte == 0x5C { state = .ground } else { state = .overlongOSC(sawEscape: byte == 0x1B) }
+        } else if byte == 0x07 {
+            state = .ground
+        } else if byte == 0x1B {
+            state = .overlongOSC(sawEscape: true)
+        }
+        return nil
+    }
+
+    private mutating func finishColorReply(_ text: [UInt8]) {
+        state = .ground
+        let sequence = "\u{1B}]" + String(decoding: text, as: UTF8.self) + "\u{07}"
+        if let reply = OSCColorReply.parse(sequence) { pendingReplies.append(reply) }
+    }
 }
 
 /// The body of one bracketed paste as it arrives, byte by byte.
@@ -359,4 +459,5 @@ struct PasteBody: Sendable {
         guard let decoded = String(bytes: text, encoding: .utf8) else { return .unknown(0x1B) }
         return .paste(decoded)
     }
+
 }

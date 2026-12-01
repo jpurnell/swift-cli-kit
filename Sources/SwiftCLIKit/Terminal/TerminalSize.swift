@@ -8,9 +8,11 @@ import Foundation
 import Darwin
 #elseif canImport(Glibc)
 import Glibc
+#elseif canImport(Musl)
+import Musl
 #endif
 
-#if canImport(Darwin) || canImport(Glibc)
+#if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
 private struct ResizeState: Sendable {
     var callbacks: [ObjectIdentifier: @Sendable (TerminalSize) -> Void] = [:]
     var signalHandlerInstalled: Bool = false
@@ -56,7 +58,7 @@ public struct TerminalSize: Sendable, Equatable {
         fileDescriptor: Int32 = 1,  // STDOUT_FILENO
         fallback: TerminalSize = TerminalSize(columns: 80, rows: 24)
     ) -> TerminalSize {
-        #if canImport(Darwin) || canImport(Glibc)
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
         var ws = winsize()
         guard ioctl(fileDescriptor, UInt(TIOCGWINSZ), &ws) == 0 else {
             return fallback
@@ -79,7 +81,7 @@ public struct TerminalSize: Sendable, Equatable {
     public static func onResize(_ onChange: @escaping @Sendable (TerminalSize) -> Void) -> ResizeToken {
         let token = ResizeToken()
         let identifier = ObjectIdentifier(token)
-        #if canImport(Darwin) || canImport(Glibc)
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
         resizeState.withLock { state in
             state.callbacks[identifier] = onChange
         }
@@ -96,7 +98,7 @@ public final class ResizeToken: Sendable {
     fileprivate let _identifier = LockedState<ObjectIdentifier?>(nil)
 
     deinit {
-        #if canImport(Darwin) || canImport(Glibc)
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
         guard let identifier = _identifier.withLock({ $0 }) else { return }
         resizeState.withLock { state in
             _ = state.callbacks.removeValue(forKey: identifier)

@@ -17,6 +17,7 @@ import Foundation
 /// case .mouse(let m): print("Mouse at \(m.column),\(m.row)")
 /// case .resize(let w, let h): print("Resized to \(w)x\(h)")
 /// case .custom(let v): print("Custom: \(v)")
+/// case .terminalColors(let colors): print("Background dark: \(colors.isDark)")
 /// }
 /// ```
 public enum Event: Sendable {
@@ -28,4 +29,7 @@ public enum Event: Sendable {
     case resize(width: Int, height: Int)
     /// An application-defined event payload.
     case custom(any Sendable)
+    /// The terminal's default colours were learned or have changed: found when the app starts (before the first frame is drawn), or
+    /// reported later. An app puts them in its `DesignContext` (`terminalColors`) so colours are fitted to what the terminal shows.
+    case terminalColors(TerminalColors)
 }

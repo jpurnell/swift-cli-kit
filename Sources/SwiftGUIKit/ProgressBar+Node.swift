@@ -11,9 +11,9 @@ public extension ProgressBar {
     ///
     /// `current`/`total`/`showPercentage` pass through unchanged; the single
     /// `color` role (the widget is monochrome) is resolved per surface.
-    /// - Parameter color: The color role for the bar (default: ``ColorRole/accent``).
+    /// - Parameter color: The color role for the bar (default: ``GUIColorRole/accent``).
     /// - Returns: A ``Node/progressBar(current:total:showPercentage:color:)`` node.
-    func node(color: ColorRole = .accent) -> Node {
+    func node(color: GUIColorRole = .accent) -> Node {
         .progressBar(current: current, total: total, showPercentage: showPercentage, color: color)
     }
 }

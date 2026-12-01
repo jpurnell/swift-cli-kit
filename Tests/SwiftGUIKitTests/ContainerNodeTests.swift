@@ -11,7 +11,7 @@ import SwiftCLIKit
 @Suite("Container layout (stack / spacer)")
 struct ContainerNodeTests {
 
-    private let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+    private let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
 
     private func makeFrame(width: Int, height: Int) -> Frame {
         Frame(buffer: CellBuffer(width: width, height: height), rect: Rect(x: 0, y: 0, width: width, height: height))

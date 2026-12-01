@@ -9,10 +9,10 @@ import SwiftCLIKit
 public extension Scrollbar {
     /// Projects this scrollbar into a semantic ``Node``.
     /// - Parameters:
-    ///   - trackColor: The track color role (default: ``ColorRole/separator``).
-    ///   - thumbColor: The thumb color role (default: ``ColorRole/accent``).
+    ///   - trackColor: The track color role (default: ``GUIColorRole/separator``).
+    ///   - thumbColor: The thumb color role (default: ``GUIColorRole/accent``).
     /// - Returns: A ``Node/scrollbar(orientation:contentLength:viewportSize:offset:trackColor:thumbColor:)`` node.
-    func node(trackColor: ColorRole = .separator, thumbColor: ColorRole = .accent) -> Node {
+    func node(trackColor: GUIColorRole = .separator, thumbColor: GUIColorRole = .accent) -> Node {
         .scrollbar(orientation: orientation, contentLength: contentLength, viewportSize: viewportSize,
                    offset: offset, trackColor: trackColor, thumbColor: thumbColor)
     }

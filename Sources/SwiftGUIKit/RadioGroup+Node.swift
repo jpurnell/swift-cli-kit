@@ -8,9 +8,9 @@ import SwiftCLIKit
 
 public extension RadioGroup {
     /// Projects this radio group into a semantic ``Node``.
-    /// - Parameter color: The text color role (default: ``ColorRole/label``).
+    /// - Parameter color: The text color role (default: ``GUIColorRole/label``).
     /// - Returns: A ``Node/radioGroup(options:selectedIndex:color:)`` node.
-    func node(id: String = "", color: ColorRole = .label) -> Node {
+    func node(id: String = "", color: GUIColorRole = .label) -> Node {
         .radioGroup(options: options, selectedIndex: selectedIndex, id: id, color: color)
     }
 }

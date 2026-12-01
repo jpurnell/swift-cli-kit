@@ -38,7 +38,7 @@ struct RadioGroupRenderTests {
     }
 
     private func render(_ node: Node, ctx: DesignContext, width: Int, height: Int) -> CellBuffer {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: ctx)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: ctx)
         var frame = makeFrame(width: width, height: height)
         renderer.render(node, into: &frame)
         return frame.cellBuffer
@@ -75,7 +75,7 @@ struct RadioGroupRenderTests {
         let custom = OverlaySymbolSet(base: DefaultSymbolSet(),
                                       overrides: [.radioOn: GlyphMapping(sf: "largecircle.fill.circle", unicode: "◉", ascii: "@")])
         let renderer = CellRenderer(
-            resolver: TerminalTokenResolver(theme: .dark, symbols: custom), context: .terminalTruecolor)
+            resolver: TerminalTokenResolver(symbols: custom), context: .terminalTruecolor)
         var frame = makeFrame(width: 8, height: 1)
         renderer.render(RadioGroup(options: ["A"], selectedIndex: 0).node(), into: &frame)
         #expect(rowText(frame.cellBuffer, width: 8, y: 0).hasPrefix("(◉) A"))

@@ -52,7 +52,7 @@ public enum QualityGateDashboard {
         let totalErrors = checks.reduce(0) { $0 + $1.errors }
         let totalWarnings = checks.reduce(0) { $0 + $1.warnings }
 
-        let summaryColor: ColorRole = checks.contains { $0.status == .failed } ? .destructive
+        let summaryColor: GUIColorRole = checks.contains { $0.status == .failed } ? .destructive
             : (checks.contains { $0.status == .warning } ? .warning : .success)
         let summary = "\(totalErrors) error(s), \(totalWarnings) warning(s)"
 
@@ -68,7 +68,7 @@ public enum QualityGateDashboard {
     /// right, colored by status. Uses text (not an interactive control) so it
     /// renders identically on the terminal and natively — including headless.
     private static func row(_ check: GateCheck) -> StackChild {
-        let color: ColorRole = check.status == .passed ? .success
+        let color: GUIColorRole = check.status == .passed ? .success
             : (check.status == .failed ? .destructive : .warning)
         let symbols = DefaultSymbolSet()
         let glyph: String

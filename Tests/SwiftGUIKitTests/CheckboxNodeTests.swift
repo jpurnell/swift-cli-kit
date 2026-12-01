@@ -38,7 +38,7 @@ struct CheckboxParityTests {
 
     @Test("ASCII floor reproduces the legacy unfocused checkbox byte-for-byte")
     func asciiParity() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalMono)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalMono)
         for checked in [true, false] {
             for label in ["", "Remember me"] {
                 var legacy = makeFrame(width: 40, height: 1)
@@ -54,7 +54,7 @@ struct CheckboxParityTests {
 
     @Test("unicode context renders the ✓ check glyph")
     func unicodeGlyph() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
         var frame = makeFrame(width: 20, height: 1)
         renderer.render(Checkbox(label: "OK", isChecked: true).node(), into: &frame)
         #expect(rowText(frame.cellBuffer, width: 20).hasPrefix("[✓] OK"))
@@ -65,7 +65,7 @@ struct CheckboxParityTests {
         let custom = OverlaySymbolSet(base: DefaultSymbolSet(),
                                       overrides: [.check: GlyphMapping(sf: "checkmark", unicode: "✔", ascii: "X")])
         let renderer = CellRenderer(
-            resolver: TerminalTokenResolver(theme: .dark, symbols: custom), context: .terminalTruecolor)
+            resolver: TerminalTokenResolver(symbols: custom), context: .terminalTruecolor)
         var frame = makeFrame(width: 10, height: 1)
         renderer.render(Checkbox(isChecked: true).node(), into: &frame)
         #expect(rowText(frame.cellBuffer, width: 10).hasPrefix("[✔]"))

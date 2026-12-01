@@ -15,10 +15,10 @@ public extension Table {
     /// `rows × columns` grid of strings; headers, width constraints, sort, and
     /// selection/scroll state pass through.
     /// - Parameters:
-    ///   - headerColor: The header text color role (default: ``ColorRole/label``).
-    ///   - rowColor: The data-row text color role (default: ``ColorRole/label``).
+    ///   - headerColor: The header text color role (default: ``GUIColorRole/label``).
+    ///   - rowColor: The data-row text color role (default: ``GUIColorRole/label``).
     /// - Returns: A ``Node/table(headers:widths:cells:selectedRow:scrollOffset:sort:headerColor:rowColor:)`` node.
-    func node(id: String = "", headerColor: ColorRole = .label, rowColor: ColorRole = .label) -> Node {
+    func node(id: String = "", headerColor: GUIColorRole = .label, rowColor: GUIColorRole = .label) -> Node {
         .table(
             headers: columns.map(\.header),
             widths: columns.map(\.width),

@@ -30,7 +30,7 @@ struct ListNodeTests {
 @Suite("List parity (token→node→cell == legacy)")
 struct ListParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {
@@ -48,7 +48,7 @@ struct ListParityTests {
     @Test("parity across items × selection × scroll × size, incl. overflow & out-of-range selection")
     func parityMatrix() {
         let renderer = CellRenderer(resolver: resolver, context: ctx)
-        let role = ColorRole.label
+        let role = GUIColorRole.label
 
         // The styles the token path will produce — used to configure the legacy list.
         let base = resolver.color(role, in: ctx)

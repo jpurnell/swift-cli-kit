@@ -13,10 +13,10 @@ public extension Gauge {
     /// The ratio and label are passed through unchanged; fill and track are
     /// expressed as semantic color roles resolved per surface at render time.
     /// - Parameters:
-    ///   - fill: The color role for the filled portion (default: ``ColorRole/accent``).
-    ///   - track: The color role for the unfilled portion (default: ``ColorRole/separator``).
+    ///   - fill: The color role for the filled portion (default: ``GUIColorRole/accent``).
+    ///   - track: The color role for the unfilled portion (default: ``GUIColorRole/separator``).
     /// - Returns: A ``Node/gauge(ratio:label:fill:track:)`` node.
-    func node(fill: ColorRole = .accent, track: ColorRole = .separator) -> Node {
+    func node(fill: GUIColorRole = .accent, track: GUIColorRole = .separator) -> Node {
         .gauge(ratio: ratio, label: label, fill: fill, track: track)
     }
 }

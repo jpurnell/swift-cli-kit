@@ -4,7 +4,7 @@
 // The "no literals in components" guardrail (design proposal §8.5), implemented
 // as a dependency-free lexical scan. The scene-graph and projection layer —
 // Node.swift and the *+Node.swift files — must speak semantic tokens
-// (ColorRole / Symbol / TypeRole …), never literal colors, styles, or glyphs.
+// (GUIColorRole / Symbol / GUITypeRole …), never literal colors, styles, or glyphs.
 // The resolver (TerminalTokenResolver), the renderers (CellRenderer, the shared
 // *Renderer helpers), and the SymbolSet definition ARE allowed literals — that
 // is their job — so they are deliberately out of scope.
@@ -38,12 +38,12 @@ struct NoLiteralsGuardTests {
 
     /// Literal color/style constructs that must not appear in the scope.
     private let forbidden: [(pattern: String, why: String)] = [
-        (".truecolor(", "literal Color — carry a ColorRole"),
-        (".ansi8(", "literal Color — carry a ColorRole"),
-        (".ansi256(", "literal Color — carry a ColorRole"),
-        (".defaultColor", "literal Color — carry a ColorRole"),
+        (".truecolor(", "literal Color — carry a GUIColorRole"),
+        (".ansi8(", "literal Color — carry a GUIColorRole"),
+        (".ansi256(", "literal Color — carry a GUIColorRole"),
+        (".defaultColor", "literal Color — carry a GUIColorRole"),
         ("CellStyle(", "literal style — resolve it from a token in the renderer"),
-        ("Color(", "literal Color — carry a ColorRole"),
+        ("Color(", "literal Color — carry a GUIColorRole"),
     ]
 
     /// Removes `//` line comments and `/* … */` blocks so doc examples (which may

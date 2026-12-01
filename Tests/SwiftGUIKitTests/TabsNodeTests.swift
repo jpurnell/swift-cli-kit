@@ -38,7 +38,7 @@ struct TabsParityTests {
 
     @Test("parity across titles × active × separator × underline × size")
     func parityMatrix() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
 
         let titleSets: [[String]] = [[], ["Home"], ["Home", "Settings", "About"]]
         for titles in titleSets {

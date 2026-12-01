@@ -29,7 +29,7 @@ struct BarChartNodeTests {
 @Suite("BarChart parity (token→node→cell == legacy)")
 struct BarChartParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {
@@ -37,7 +37,7 @@ struct BarChartParityTests {
         return Frame(buffer: buf, rect: Rect(x: 0, y: 0, width: width, height: height))
     }
 
-    private func tokenStyle(_ role: ColorRole) -> CellStyle {
+    private func tokenStyle(_ role: GUIColorRole) -> CellStyle {
         let r = resolver.color(role, in: ctx)
         return CellStyle(fg: r.color, bg: .default, attributes: r.attributes)
     }
@@ -52,7 +52,7 @@ struct BarChartParityTests {
     @Test("parity across bars × layout × showValues × width × height, incl. all-zero & tall")
     func parityMatrix() {
         let renderer = CellRenderer(resolver: resolver, context: ctx)
-        let role = ColorRole.accent
+        let role = GUIColorRole.accent
         let style = tokenStyle(role)
 
         let datasets: [[(String, Double)]] = [

@@ -15,6 +15,12 @@ public enum ContrastFit {
     /// Chroma below this is treated as having lost the accent's identity.
     private static let minimumChroma = 0.09
 
+    /// The WCAG contrast ratio between two colours, from 1 (identical) to 21 (black on white): what ``fit(_:against:target:)``
+    /// measures its target against.
+    public static func contrastRatio(_ a: TerminalRGB, _ b: TerminalRGB) -> Double {
+        ColorMath.contrastRatio(a, b)
+    }
+
     /// Finds the accent's nearest-lightness variant that meets a WCAG contrast target.
     ///
     /// The accent's OKLCH hue and chroma are kept; only lightness moves, searched both lighter

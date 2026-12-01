@@ -1,0 +1,13 @@
+@Tutorials(name: "SwiftCLIKit") {
+    @Intro(title: "Build a terminal program") {
+        Learn the model, message, update and view loop by building a small program that counts key presses and seconds.
+    }
+
+    @Chapter(name: "A counter") {
+        Start with the state and end with a program you can run.
+
+        @TutorialReference(tutorial: "doc:CounterTutorial")
+
+        @Image(source: "counter.png", alt: "Two lines on a dark terminal: Count: 3 and Seconds: 7.")
+    }
+}

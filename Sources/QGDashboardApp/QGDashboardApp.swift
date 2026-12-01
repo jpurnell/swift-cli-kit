@@ -114,7 +114,7 @@ struct QGDashboardApp: App {
 
     /// Reads a quality-gate JSON report from stdin when it is piped (not a TTY).
     static func readPipedChecks() -> [GateCheck]? {
-        guard isatty(fileno(stdin)) == 0 else { return nil }
+        guard isatty(STDIN_FILENO) == 0 else { return nil }
         do {
             // Bounded chunks against an explicit ceiling: a writer that never closes
             // must not park app launch, and an oversized payload must not buffer.

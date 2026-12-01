@@ -30,11 +30,11 @@ import Foundation
 /// try await app.run()
 /// ```
 public struct App<Model: Sendable, Message: Sendable>: Sendable {
-    private let initialModel: Model
-    private let update: @Sendable (inout Model, Message) -> [Cmd<Message>]
-    private let view: @Sendable (Model) -> (inout Frame) -> Void
-    private let subscriptions: (@Sendable (Model) -> [Subscription<Message>])?
-    private let mapEvent: (@Sendable (Event) -> Message?)?
+    let initialModel: Model
+    let update: @Sendable (inout Model, Message) -> [Cmd<Message>]
+    let view: @Sendable (Model) -> (inout Frame) -> Void
+    let subscriptions: (@Sendable (Model) -> [Subscription<Message>])?
+    let mapEvent: (@Sendable (Event) -> Message?)?
 
     /// Creates an app with the given Elm-architecture components.
     /// - Parameters:
@@ -57,12 +57,31 @@ public struct App<Model: Sendable, Message: Sendable>: Sendable {
         self.mapEvent = mapEvent
     }
 
-    /// Starts the application event loop.
+    /// Runs the app until a ``Cmd/quit`` is returned, the task is cancelled, input ends, or the OS asks it to stop.
     ///
-    /// Enters raw mode, switches to the alternate screen, and begins
-    /// processing events until a ``Cmd/quit`` command is returned.
+    /// It sets the terminal up (raw mode, alternate screen, hidden cursor, and mouse tracking if `mouse` is `true`), draws the
+    /// initial model, and then handles one message at a time: a key, mouse or resize event goes through `mapEvent`, a message
+    /// from a ``Cmd`` or a ``Subscription`` arrives as it is, and each handled message runs `update`, interprets the commands it
+    /// returns, makes the subscriptions match the new model, and draws the result. Only the cells that changed are written.
+    /// **Leaving always puts the terminal back, once**: after a quit, a cancellation, the end of input, a signal, or a failure.
     ///
-    /// - Note: Stub implementation — returns immediately without starting the loop.
-    /// - Throws: Any error from terminal setup or teardown.
-    public func run() async throws { }  // STUB: no-op
+    /// - Ctrl-C quits, unless `mapEvent` returns a message for it.
+    /// - Cancelling the task that calls `run` ends the loop and returns normally; it does not throw.
+    /// - Suspending the app (SIGTSTP) is not handled.
+    ///
+    /// - Parameters:
+    ///   - backend: Where input comes from and output goes. A real terminal by default; pass a ``TestBackend`` to test.
+    ///   - clock: The only source of time for ``Cmd/delay(_:then:)``, timer subscriptions and the runtime's own polling. Pass a
+    ///     ``ManualClock`` to test without waiting.
+    ///   - mouse: Whether to turn mouse tracking on.
+    /// - Throws: The error from entering raw mode, if the terminal cannot be set up; nothing else is done in that case.
+    public func run(
+        on backend: any TerminalBackend = RealBackend(detectsTerminalColors: true),
+        clock: any Clock<Duration> = ContinuousClock(),
+        mouse: Bool = false
+    ) async throws {
+        let signals = OSSignals()
+        defer { signals.close() }
+        try await run(on: backend, clock: clock, mouse: mouse, signals: signals)
+    }
 }

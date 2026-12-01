@@ -45,8 +45,8 @@ struct SymbolSetTests {
     @Test("Token vocabulary types are Sendable")
     func tokensAreSendable() {
         // Compile-time: each call only type-checks if its argument is Sendable.
-        requireSendable(ColorRole.accent)
-        requireSendable(TypeRole.title)
+        requireSendable(GUIColorRole.accent)
+        requireSendable(GUITypeRole.title)
         requireSendable(SpaceToken.m)
         requireSendable(Elevation.overlay)
         requireSendable(MotionRole.standard)

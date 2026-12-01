@@ -73,7 +73,7 @@ SwiftCLIKit
 │   │                InlineGauge, InlineSparkline, CellStyle
 │   ├── Framework/   App, Cmd, Subscription, EventStream, Event, FocusManager, Component
 │   ├── Animation/   Animation, Easing, Transition, AnimatedValue
-│   ├── Theme/       Theme, ThemeLoader, ColorCodable
+│   ├── Theme/       TerminalTheme, ThemeLoader, ColorCodable
 │   ├── SyntaxHighlighting/  SyntaxHighlighter, SyntaxTheme, TokenType, SyntaxLanguage
 │   ├── Image/       PixelData, InlineImage, ASCIIArt, KittyEncoder, SixelEncoder, ITermEncoder
 │   ├── Accessibility/  AccessibilitySettings, AccessibilityRole, AccessibilityLabel,
@@ -1027,12 +1027,12 @@ Works with any `BinaryFloatingPoint` or `Int`.
 
 ## Theming and Syntax Highlighting
 
-### Theme
+### TerminalTheme
 
 Named collection of semantic colors:
 
 ```swift
-let theme = Theme.dark  // built-in dark theme
+let theme = TerminalTheme.dark  // built-in dark theme
 let style = theme.style(fg: \.primary, bg: \.surface, attributes: [.bold])
 
 // Custom theme from JSON

@@ -11,7 +11,7 @@ import SwiftCLIKit
 @Suite("Intrinsic sizing (measure + .fit)")
 struct IntrinsicSizingTests {
 
-    private let r = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+    private let r = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
     private func makeFrame(width: Int, height: Int) -> Frame {
         Frame(buffer: CellBuffer(width: width, height: height), rect: Rect(x: 0, y: 0, width: width, height: height))
     }

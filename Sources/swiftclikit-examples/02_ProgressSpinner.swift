@@ -56,7 +56,7 @@ enum ProgressSpinner {
         // Disable stdout buffering so every write reaches the terminal immediately.
         // Without this, output would collect in a 4 KB buffer and appear in chunks
         // instead of smooth frames.
-        setvbuf(stdout, nil, _IONBF, 0)
+        disableStdoutBuffering()
 
         printBanner()
 
@@ -111,7 +111,7 @@ enum ProgressSpinner {
             let frame = spinnerFrames[i % spinnerFrames.count]
             // "\r" returns the cursor to column 1 on the current line.
             print("\r  \(frame) " + ANSICodes.bold + "Loading..." + ANSICodes.reset, terminator: "")
-            fflush(stdout)
+            flushStdout()
             Thread.sleep(forTimeInterval: AnimationTiming.spinnerFrameInterval)
         }
 
@@ -172,7 +172,7 @@ enum ProgressSpinner {
             buf.append(ANSICodes.reset)
 
             print("\r" + buf.raw, terminator: "")
-            fflush(stdout)
+            flushStdout()
             Thread.sleep(forTimeInterval: AnimationTiming.progressFrameInterval)
         }
 
@@ -263,7 +263,7 @@ enum ProgressSpinner {
             )
 
             print(buf.frame, terminator: "")
-            fflush(stdout)
+            flushStdout()
 
             if itemsProcessed >= totalItems {
                 // Hold the final frame briefly so the user can read it.
@@ -349,7 +349,7 @@ enum ProgressSpinner {
             buf.append(spark)
 
             print("\r" + buf.raw, terminator: "")
-            fflush(stdout)
+            flushStdout()
             Thread.sleep(forTimeInterval: AnimationTiming.sparklineFrameInterval)
         }
 

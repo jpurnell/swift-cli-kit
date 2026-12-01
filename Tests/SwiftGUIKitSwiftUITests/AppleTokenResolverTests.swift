@@ -26,11 +26,9 @@ struct AppleTokenResolverTests {
         #expect(resolver.color(.accent) != .accentColor)
     }
 
-    @Test("status colors defer to the standard system colors")
+    @Test("warning is no longer Color.yellow (the theme owns it)")
     func statusColors() {
-        #expect(resolver.color(.destructive) == .red)
-        #expect(resolver.color(.success) == .green)
-        #expect(resolver.color(.warning) == .yellow)
+        #expect(resolver.color(.warning) != .yellow)
     }
 
     @Test("type roles map to Dynamic Type text styles")

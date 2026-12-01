@@ -103,7 +103,7 @@ enum LiveDashboard {
     /// Runs the tier.
     /// - Parameter rng: The generator behind the simulated win-rate gains.
     static func run(using rng: inout some RandomNumberGenerator) {
-        setvbuf(stdout, nil, _IONBF, 0)
+        disableStdoutBuffering()
 
         printIntro()
         waitForEnter()

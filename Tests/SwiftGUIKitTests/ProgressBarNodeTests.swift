@@ -25,7 +25,7 @@ struct ProgressBarNodeTests {
 @Suite("ProgressBar parity (token→node→cell == legacy)")
 struct ProgressBarParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {
@@ -33,7 +33,7 @@ struct ProgressBarParityTests {
         return Frame(buffer: buf, rect: Rect(x: 0, y: 0, width: width, height: height))
     }
 
-    private func tokenStyle(_ role: ColorRole) -> CellStyle {
+    private func tokenStyle(_ role: GUIColorRole) -> CellStyle {
         let r = resolver.color(role, in: ctx)
         return CellStyle(fg: r.color, bg: .default, attributes: r.attributes)
     }
@@ -47,7 +47,7 @@ struct ProgressBarParityTests {
     @Test("parity across current × total × showPercentage × width, incl. zero-total & overflow")
     func parityMatrix() {
         let renderer = CellRenderer(resolver: resolver, context: ctx)
-        let role = ColorRole.accent
+        let role = GUIColorRole.accent
         let style = tokenStyle(role)
 
         let pairs: [(Double, Double)] = [(0, 10), (3, 10), (7, 10), (10, 10), (15, 10), (0, 0), (5, 0)]

@@ -41,7 +41,7 @@ struct Examples {
         // Tier entries
         let tiers: [(number: Int, title: String, description: String, color: ANSIColor)] = [
             (1, "Hello Terminal", "Colors, styles, 256-palette, truecolor, cursor, boxes", .green),
-            (2, "Interactive Input", "Key reading, line editing, mouse events", .yellow),
+            (2, "Frame-Based Rendering", "Spinners, progress bars, redrawing in place", .yellow),
             (3, "System Monitor", "Gauges, sparklines, box borders, alternate screen", .blue),
             (4, "Live Dashboard", "JSON polling, atomic writes, signal handling, diff rendering", .magenta),
         ]

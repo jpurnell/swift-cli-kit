@@ -45,8 +45,8 @@ enum HelloTerminal {
         print("  Every TUI framework — including SwiftCLIKit — builds on these primitives.")
         print("")
         print("  " + ANSICodes.bold + "Next up:" + ANSICodes.reset
-            + " Tier 2 covers interactive input — reading keys, mouse events,")
-        print("  and building a line editor.")
+            + " Tier 2 covers frame-based rendering — a spinner and a progress bar,")
+        print("  redrawn in place instead of scrolling.")
         print("")
         print("  Run: " + ANSICodes.fg(.green) + "swift run swiftclikit-examples 2" + ANSICodes.reset)
         print("")

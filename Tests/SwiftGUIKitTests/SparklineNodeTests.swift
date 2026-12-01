@@ -25,7 +25,7 @@ struct SparklineNodeTests {
 @Suite("Sparkline parity (token→node→cell == legacy)")
 struct SparklineParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {
@@ -33,7 +33,7 @@ struct SparklineParityTests {
         return Frame(buffer: buf, rect: Rect(x: 0, y: 0, width: width, height: height))
     }
 
-    private func tokenStyle(_ role: ColorRole) -> CellStyle {
+    private func tokenStyle(_ role: GUIColorRole) -> CellStyle {
         let r = resolver.color(role, in: ctx)
         return CellStyle(fg: r.color, bg: .default, attributes: r.attributes)
     }
@@ -48,7 +48,7 @@ struct SparklineParityTests {
     @Test("parity across data × max × width × height (multi-row), incl. empty & zero data")
     func parityMatrix() {
         let renderer = CellRenderer(resolver: resolver, context: ctx)
-        let role = ColorRole.accent
+        let role = GUIColorRole.accent
         let style = tokenStyle(role)
 
         let datasets: [[Double]] = [[], [5], [1, 3, 2, 5, 4], [0, 0, 0], [10, 5, 1], [3, 3, 3]]

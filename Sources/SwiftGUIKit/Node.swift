@@ -17,36 +17,36 @@ public indirect enum Node: Sendable, Equatable {
     /// A horizontal gauge. `fill`/`track` are semantic color roles resolved per
     /// surface; the ratio is stored raw and clamped at render time (as in the
     /// legacy renderer).
-    case gauge(ratio: Double, label: String?, fill: ColorRole, track: ColorRole)
+    case gauge(ratio: Double, label: String?, fill: GUIColorRole, track: GUIColorRole)
 
     /// A progress bar. Monochrome (one `color` role for both bar and track, as in
     /// the legacy widget); `current`/`total` are raw, resolved to a ratio, an
     /// optional percentage label, and a zero-total fallback at render time.
-    case progressBar(current: Double, total: Double, showPercentage: Bool, color: ColorRole)
+    case progressBar(current: Double, total: Double, showPercentage: Bool, color: GUIColorRole)
 
     /// A sparkline. Monochrome; `data`/`max` are raw and scaled to per-column
     /// block heights at render time.
-    case sparkline(data: [Double], max: Double?, color: ColorRole)
+    case sparkline(data: [Double], max: Double?, color: GUIColorRole)
 
     /// A vertical bar chart. Monochrome in v1 (one `color` role for all bars);
     /// per-bar styling can arrive later without changing this case's shape.
-    case barChart(bars: [BarValue], barWidth: Int, barGap: Int, max: Double?, showValues: Bool, color: ColorRole)
+    case barChart(bars: [BarValue], barWidth: Int, barGap: Int, max: Double?, showValues: Bool, color: GUIColorRole)
 
     /// A selectable, scrollable list. Selection/scroll are **state data**, not
     /// messages, so the node stays non-generic; the highlighted row is resolved
     /// through the `.focused` ``WidgetState``. Monochrome item styling in v1.
-    case list(items: [String], selectedIndex: Int?, scrollOffset: Int, itemColor: ColorRole, showScrollbar: Bool, id: String)
+    case list(items: [String], selectedIndex: Int?, scrollOffset: Int, itemColor: GUIColorRole, showScrollbar: Bool, id: String)
 
     /// A checkbox. The box `[ ]` is the widget's frame; the mark is the `check`
     /// symbol (from the active ``SymbolSet``), so the ASCII floor reproduces the
     /// legacy `[x]` and unicode renders `[✓]`. `id` identifies it for interaction
     /// (empty when non-interactive); the terminal renderer ignores it.
-    case checkbox(isChecked: Bool, label: String, id: String, color: ColorRole)
+    case checkbox(isChecked: Bool, label: String, id: String, color: GUIColorRole)
 
     /// A single-select radio group. The parens `( )` are the widget's frame; the
     /// mark is a `radioOn`/`radioOff` symbol. The unselected option renders an
     /// open circle (a deliberate improvement over the legacy empty `( )`).
-    case radioGroup(options: [String], selectedIndex: Int, id: String, color: ColorRole)
+    case radioGroup(options: [String], selectedIndex: Int, id: String, color: GUIColorRole)
 
     /// A hierarchical tree. The generic value type and `renderNode` closure are
     /// resolved at projection into a concrete ``TreeDisplayNode`` tree of display
@@ -54,48 +54,48 @@ public indirect enum Node: Sendable, Equatable {
     /// `id` identifies it for interaction (empty when non-interactive); selecting a
     /// row emits `.nodeSelected(id:_:)` with the node's identifier.
     case tree(roots: [TreeDisplayNode], expanded: Set<String>, selected: String?,
-              scrollOffset: Int, indentWidth: Int, itemColor: ColorRole, id: String)
+              scrollOffset: Int, indentWidth: Int, itemColor: GUIColorRole, id: String)
 
     /// A horizontal tab bar. The active tab renders as `font(.heading)` (bold),
     /// inactive tabs as `font(.body)` — matching the legacy default styles.
-    case tabs(titles: [String], activeIndex: Int, separator: String, underline: Character?, id: String, color: ColorRole)
+    case tabs(titles: [String], activeIndex: Int, separator: String, underline: Character?, id: String, color: GUIColorRole)
 
     /// A vertical menu. Visible rows match the legacy widget; when items exceed
     /// the frame height the last row shows an `overflow` glyph (a UX improvement
     /// over the legacy silent truncation).
-    case menu(items: [MenuEntry], selectedIndex: Int, id: String, color: ColorRole)
+    case menu(items: [MenuEntry], selectedIndex: Int, id: String, color: GUIColorRole)
 
     /// A table. The generic `Row` type and per-column render closures are resolved
     /// at projection into concrete `cells` (rows × columns of strings); the header
     /// renders as `font(.heading)` and any sort column shows a `sort` glyph.
     case table(headers: [String], widths: [Layout.Constraint], cells: [[String]],
                selectedRow: Int?, scrollOffset: Int, sort: TableSort?,
-               headerColor: ColorRole, rowColor: ColorRole, id: String)
+               headerColor: GUIColorRole, rowColor: GUIColorRole, id: String)
 
     /// A block of wrapped, aligned text. Rendered by reconstructing the widget
     /// with the token-resolved foreground color.
-    case paragraph(text: String, alignment: Paragraph.Alignment, wrap: Bool, color: ColorRole)
+    case paragraph(text: String, alignment: Paragraph.Alignment, wrap: Bool, color: GUIColorRole)
 
     /// A scrollbar. `trackColor`/`thumbColor` resolve the track and thumb styles.
     case scrollbar(orientation: Scrollbar.Orientation, contentLength: Int, viewportSize: Int,
-                   offset: Int, trackColor: ColorRole, thumbColor: ColorRole)
+                   offset: Int, trackColor: GUIColorRole, thumbColor: GUIColorRole)
 
     /// A dropdown (collapsed or expanded). Rendered in its resting state; focus is
     /// deferred to the interaction phase.
-    case dropdown(label: String, options: [String], selectedIndex: Int, isExpanded: Bool, id: String, color: ColorRole)
+    case dropdown(label: String, options: [String], selectedIndex: Int, isExpanded: Bool, id: String, color: GUIColorRole)
 
     /// A single-line text field (with border, label, and placeholder). Rendered in
     /// its resting (unfocused) state.
-    case textField(label: String, placeholder: String, text: String, id: String, color: ColorRole)
+    case textField(label: String, placeholder: String, text: String, id: String, color: GUIColorRole)
 
     /// A multi-line text area. Rendered in its resting (unfocused) state.
     /// `label` names the area for accessibility (empty if unnamed); it defaults, so existing constructions compile.
-    case textArea(text: String, scrollOffset: Int, id: String, color: ColorRole, label: String = "")
+    case textArea(text: String, scrollOffset: Int, id: String, color: GUIColorRole, label: String = "")
 
     /// A month calendar. The selected day resolves via `.focused` (reverse) and
     /// highlighted days via `font(.heading)` (bold) — matching the legacy defaults.
     case calendar(year: Int, month: Int, selectedDay: Int?, highlightedDays: Set<Int>,
-                  showWeekNumbers: Bool, color: ColorRole)
+                  showWeekNumbers: Bool, color: GUIColorRole)
 
     // MARK: Containers
 
@@ -119,7 +119,11 @@ public indirect enum Node: Sendable, Equatable {
     /// A form (labeled fields + focus + validation errors). Its label/value/error
     /// layout is bespoke, so it is a reconstruct-and-call composite rather than a
     /// decomposition into containers (see the Container Nodes proposal §6 fallback).
-    case form(fields: [FormFieldData], focusedIndex: Int, errors: [String: String], color: ColorRole)
+    case form(fields: [FormFieldData], focusedIndex: Int, errors: [String: String], color: GUIColorRole)
+
+    /// A node the library does not define (see ``RenderableNode``). Drawn through its terminal or SwiftUI refinement where it has
+    /// one, and through its fallback otherwise.
+    case custom(CustomNode)
 }
 
 /// A form field's render-relevant content (id / label / value). Validation rules

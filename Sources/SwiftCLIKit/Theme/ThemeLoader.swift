@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// Loads ``Theme`` instances from JSON data, strings, or file paths.
+/// Loads ``TerminalTheme`` instances from JSON data, strings, or file paths.
 ///
 /// ```swift
 /// let jsonString = #"{"name":"dracula","colors":{}}"#
@@ -13,24 +13,24 @@ import Foundation
 /// ```
 public enum ThemeLoader {
     /// Loads a theme from a JSON string.
-    /// - Parameter json: A JSON string encoding a ``Theme``.
+    /// - Parameter json: A JSON string encoding a ``TerminalTheme``.
     /// - Returns: The decoded theme.
-    public static func load(json: String) throws -> Theme {
+    public static func load(json: String) throws -> TerminalTheme {
         try load(data: Data(json.utf8))
     }
 
     /// Loads a theme from a file path.
     /// - Parameter path: The file system path to a JSON theme file.
     /// - Returns: The decoded theme.
-    public static func load(path: String) throws -> Theme {
+    public static func load(path: String) throws -> TerminalTheme {
         let data = try Data(contentsOf: URL(fileURLWithPath: path))
         return try load(data: data)
     }
 
     /// Loads a theme from raw JSON data.
-    /// - Parameter data: The JSON data encoding a ``Theme``.
+    /// - Parameter data: The JSON data encoding a ``TerminalTheme``.
     /// - Returns: The decoded theme.
-    public static func load(data: Data) throws -> Theme {
-        try JSONDecoder().decode(Theme.self, from: data)
+    public static func load(data: Data) throws -> TerminalTheme {
+        try JSONDecoder().decode(TerminalTheme.self, from: data)
     }
 }

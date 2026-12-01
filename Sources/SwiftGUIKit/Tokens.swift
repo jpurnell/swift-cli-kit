@@ -9,8 +9,8 @@
 // See the project's guidelines directory, 02_IMPLEMENTATION_PLANS/PROPOSALS/
 //   2026-07-10_TokenVocabulary_v1.md
 
-/// Semantic foreground/background color roles (9). Resolved per surface.
-public enum ColorRole: Sendable, Hashable, CaseIterable {
+/// Semantic foreground/background color roles (12). Resolved per surface.
+public enum GUIColorRole: Sendable, Hashable, CaseIterable {
     /// Primary content color.
     case label
     /// De-emphasized content color.
@@ -29,11 +29,17 @@ public enum ColorRole: Sendable, Hashable, CaseIterable {
     case success
     /// Warning status.
     case warning
+    /// Text and marks on an accent fill.
+    case onAccent
+    /// A hyperlink.
+    case link
+    /// The neutral mark grey: a chart mark that is not emphasised (the theme's `muted`).
+    case mark
 }
 
 /// Semantic type roles (5). On the terminal these are carried by weight, dim,
 /// case, and rules — not point size.
-public enum TypeRole: Sendable, Hashable, CaseIterable {
+public enum GUITypeRole: Sendable, Hashable, CaseIterable {
     /// Screen or section title.
     case title
     /// Group or row heading.
@@ -44,6 +50,8 @@ public enum TypeRole: Sendable, Hashable, CaseIterable {
     case caption
     /// Code or tabular (monospaced) text.
     case mono
+    /// The display register: large, set apart from the title (Swiss).
+    case display
 }
 
 /// Abstract spacing steps (t-shirt scale). The resolver quantizes to the

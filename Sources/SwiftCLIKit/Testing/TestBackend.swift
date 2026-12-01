@@ -23,10 +23,14 @@ public final class TestBackend: TerminalBackend, Sendable {
         var isAlternateScreen: Bool = false
         var isMouseEnabled: Bool = false
         var isCursorHidden: Bool = false
+        var callLog: [String] = []
+        var terminalColors: TerminalColors?
+        var colorContinuation: AsyncStream<TerminalColors>.Continuation?
     }
 
     private let state: LockedState<State>
     private let _eventStream: AsyncStream<Event>
+    private let _colorChanges: AsyncStream<TerminalColors>
     /// Injected keys, for ``nextKey()``.
     private let keys = KeyQueue(capacity: Int.max)
 
@@ -44,9 +48,12 @@ public final class TestBackend: TerminalBackend, Sendable {
         self.height = height
         var cont: AsyncStream<Event>.Continuation?
         self._eventStream = AsyncStream { cont = $0 }
+        var colorCont: AsyncStream<TerminalColors>.Continuation?
+        self._colorChanges = AsyncStream { colorCont = $0 }
         self.state = LockedState(State(
             buffer: CellBuffer(width: width, height: height),
-            eventContinuation: cont
+            eventContinuation: cont,
+            colorContinuation: colorCont
         ))
     }
 
@@ -127,8 +134,8 @@ public final class TestBackend: TerminalBackend, Sendable {
 
     /// Records a rendered buffer as the current screen and appends it to ``renderHistory``.
     ///
-    /// Nothing in the library calls this: ``App`` drives a real terminal, not a backend. A test
-    /// renders a frame itself and records it here, then asserts on ``currentBuffer``.
+    /// The ``App`` runtime calls this (through ``present(_:)``) for every frame it writes, so a test of an app asserts on
+    /// ``currentBuffer`` and ``renderHistory``. A test that renders a frame itself can record it here too.
     ///
     /// ```swift
     /// let backend = TestBackend(width: 4, height: 1)
@@ -148,12 +155,12 @@ public final class TestBackend: TerminalBackend, Sendable {
 
     /// Enters raw mode (no-op for test backend).
     public func enableRawMode() throws {
-        state.withLock { $0.isRawMode = true }
+        state.withLock { $0.isRawMode = true; $0.callLog.append("enableRawMode") }
     }
 
     /// Restores original terminal mode (no-op for test backend).
     public func disableRawMode() {
-        state.withLock { $0.isRawMode = false }
+        state.withLock { $0.isRawMode = false; $0.callLog.append("disableRawMode") }
     }
 
     /// Returns `nil` immediately (use ``inject(_:)`` for event-driven testing).
@@ -172,35 +179,65 @@ public final class TestBackend: TerminalBackend, Sendable {
 
     /// Marks the alternate screen as active (no-op for test backend).
     public func enterAlternateScreen() {
-        state.withLock { $0.isAlternateScreen = true }
+        state.withLock { $0.isAlternateScreen = true; $0.callLog.append("enterAlternateScreen") }
     }
 
     /// Marks the alternate screen as inactive (no-op for test backend).
     public func leaveAlternateScreen() {
-        state.withLock { $0.isAlternateScreen = false }
+        state.withLock { $0.isAlternateScreen = false; $0.callLog.append("leaveAlternateScreen") }
     }
 
     /// Marks mouse tracking as enabled (no-op for test backend).
     public func enableMouse() {
-        state.withLock { $0.isMouseEnabled = true }
+        state.withLock { $0.isMouseEnabled = true; $0.callLog.append("enableMouse") }
     }
 
     /// Marks mouse tracking as disabled (no-op for test backend).
     public func disableMouse() {
-        state.withLock { $0.isMouseEnabled = false }
+        state.withLock { $0.isMouseEnabled = false; $0.callLog.append("disableMouse") }
     }
 
     /// Marks the cursor as hidden (no-op for test backend).
     public func hideCursor() {
-        state.withLock { $0.isCursorHidden = true }
+        state.withLock { $0.isCursorHidden = true; $0.callLog.append("hideCursor") }
     }
 
     /// Marks the cursor as visible (no-op for test backend).
     public func showCursor() {
-        state.withLock { $0.isCursorHidden = false }
+        state.withLock { $0.isCursorHidden = false; $0.callLog.append("showCursor") }
     }
 
+    /// Records the frame the ``App`` runtime just wrote, the same as ``submitRender(_:)``.
+    public func present(_ buffer: CellBuffer) {
+        submitRender(buffer)
+    }
+
+    /// The colours this backend reports at start (what ``detectTerminalColors()`` returns). `nil` by default: nothing is detected.
+    public var terminalColors: TerminalColors? {
+        get { state.withLock { $0.terminalColors } }
+        set { state.withLock { $0.terminalColors = newValue } }
+    }
+
+    /// Reports a change in the terminal's colours, as a terminal would while the app runs.
+    public func changeTerminalColors(_ colors: TerminalColors) {
+        let continuation = state.withLock { $0.colorContinuation }
+        continuation?.yield(colors)
+    }
+
+    /// The colours set with ``terminalColors``.
+    public func detectTerminalColors() async -> TerminalColors? { terminalColors }
+
+    /// Changes reported with ``changeTerminalColors(_:)``.
+    public var terminalColorChanges: AsyncStream<TerminalColors>? { _colorChanges }
+
     // MARK: - Test Inspection
+
+    /// The terminal lifecycle calls made on this backend, oldest first, by name: `enableRawMode`, `disableRawMode`,
+    /// `enterAlternateScreen`, `leaveAlternateScreen`, `enableMouse`, `disableMouse`, `hideCursor`, `showCursor`. Writes and size
+    /// queries are not included. A test of the ``App`` runtime asserts that the terminal is set up and restored in order.
+    public var callLog: [String] {
+        state.withLock { $0.callLog }
+    }
 
     /// All strings that have been written through the ``write(_:)`` method.
     public var allWrittenOutput: [String] {

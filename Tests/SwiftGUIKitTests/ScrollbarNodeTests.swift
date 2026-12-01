@@ -22,14 +22,14 @@ struct ScrollbarNodeTests {
 @Suite("Scrollbar parity (token→node→cell == legacy)")
 struct ScrollbarParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {
         Frame(buffer: CellBuffer(width: width, height: height), rect: Rect(x: 0, y: 0, width: width, height: height))
     }
 
-    private func tokenStyle(_ role: ColorRole) -> CellStyle {
+    private func tokenStyle(_ role: GUIColorRole) -> CellStyle {
         let r = resolver.color(role, in: ctx)
         return CellStyle(fg: r.color, bg: .default, attributes: r.attributes)
     }

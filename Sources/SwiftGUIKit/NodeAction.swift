@@ -22,4 +22,7 @@ public enum NodeAction: Sendable, Equatable {
     /// node whose stable identifier is `nodeID`. Distinct from ``selected(id:_:)``
     /// because a tree selects by node identity, not row index.
     case nodeSelected(id: String, _ nodeID: String)
+    /// Something a custom node (``Node/custom(_:)``) reports that no other case says: the node with `id` did `name`, with an
+    /// optional `value`. For example `("qr-1", "copy", nil)`. Compared by all three fields.
+    case custom(id: String, name: String, value: String?)
 }

@@ -1,0 +1,54 @@
+@Tutorial(time: 10) {
+    @Intro(title: "Build a counter") {
+        A terminal program with a model, messages, a view and a timer, built one piece at a time.
+
+        Each step shows a whole file that builds, so you can run any of them.
+    }
+
+    @Section(title: "The state and what can happen to it") {
+        @ContentAndMedia {
+            An app is its state, the things that can happen to it, and how each one changes it.
+        }
+
+        @Steps {
+            @Step {
+                The state is a plain value. Messages are an enum: a key press, a timer tick and a request to quit are all cases of it.
+
+                @Code(name: "Counter.swift", file: "counter-step-1.swift")
+            }
+
+            @Step {
+                `update` changes the state for a message and returns commands, work to do afterwards. The `quit` command ends the program.
+                Messages are handled one at a time, so `update` never needs a lock.
+
+                @Code(name: "Counter.swift", file: "counter-step-2.swift", previousFile: "counter-step-1.swift")
+            }
+        }
+    }
+
+    @Section(title: "Drawing it, hearing the keyboard, running it") {
+        @ContentAndMedia {
+            The view draws the state; a mapping turns keys into messages; `App.run` does the rest.
+        }
+
+        @Steps {
+            @Step {
+                `view` returns a function that draws into a frame. The runtime calls it after every message and writes only the cells that changed.
+
+                @Code(name: "Counter.swift", file: "counter-step-3.swift", previousFile: "counter-step-2.swift")
+            }
+
+            @Step {
+                `message(for:)` turns an event into one of your messages, or `nil` to ignore it. Ctrl-C quits and Ctrl-Z suspends the program unless you map them.
+
+                @Code(name: "Counter.swift", file: "counter-step-4.swift", previousFile: "counter-step-3.swift")
+            }
+
+            @Step {
+                Put the pieces together and run it. A subscription is something the app wants for as long as its state asks: here, a timer.
+
+                @Code(name: "Counter.swift", file: "counter-step-5.swift", previousFile: "counter-step-4.swift")
+            }
+        }
+    }
+}

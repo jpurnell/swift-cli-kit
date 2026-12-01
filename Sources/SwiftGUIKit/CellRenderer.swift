@@ -153,6 +153,13 @@ public struct CellRenderer: Sendable {
                 var sub = frame.subFrame(rect)
                 render(child.node, into: &sub)   // recursion
             }
+        case let .custom(custom):
+            if let terminal = custom.value as? any TerminalRenderableNode {
+                terminal.render(into: &frame, resolver: resolver, context: context)
+            } else if let fallback = custom.fallbackNode {
+                render(fallback, into: &frame)
+            }
+
         case .spacer:
             break   // occupies its rect, draws nothing
         case let .padding(amount, child):
@@ -180,7 +187,7 @@ public struct CellRenderer: Sendable {
     // MARK: - List
 
     private func renderList(
-        items: [String], selectedIndex: Int?, scrollOffset: Int, itemColor: ColorRole, into frame: inout Frame
+        items: [String], selectedIndex: Int?, scrollOffset: Int, itemColor: GUIColorRole, into frame: inout Frame
     ) {
         let normal = cellStyle(for: itemColor)
         // The highlighted (selected) row is the focused cursor: normal styling
@@ -204,7 +211,7 @@ public struct CellRenderer: Sendable {
     private static let trackChar: Character = "░"
 
     private func renderGauge(
-        ratio: Double, label: String?, fill: ColorRole, track: ColorRole, into frame: inout Frame
+        ratio: Double, label: String?, fill: GUIColorRole, track: GUIColorRole, into frame: inout Frame
     ) {
         let width = frame.rect.width
         guard width > 0 else { return }
@@ -222,7 +229,7 @@ public struct CellRenderer: Sendable {
     // MARK: - ProgressBar
 
     private func renderProgressBar(
-        current: Double, total: Double, showPercentage: Bool, color: ColorRole, into frame: inout Frame
+        current: Double, total: Double, showPercentage: Bool, color: GUIColorRole, into frame: inout Frame
     ) {
         let style = cellStyle(for: color)
         switch ProgressBarLayout(current: current, total: total, showPercentage: showPercentage).content {
@@ -245,7 +252,7 @@ public struct CellRenderer: Sendable {
     }
 
     /// Resolves a color role to a concrete `CellStyle` on the active context.
-    private func cellStyle(for role: ColorRole) -> CellStyle {
+    private func cellStyle(for role: GUIColorRole) -> CellStyle {
         let resolved = resolver.color(role, in: context)
         return CellStyle(fg: resolved.color, bg: .default, attributes: resolved.attributes)
     }

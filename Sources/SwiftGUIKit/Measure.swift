@@ -81,6 +81,13 @@ public extension CellRenderer {
         case let .stack(axis, spacing, children):
             return measureStack(axis: axis, spacing: spacing, children: children, available: available)
 
+        case let .custom(custom):
+            if let terminal = custom.value as? any TerminalRenderableNode {
+                return terminal.measure(available: available)
+            }
+            guard let fallback = custom.fallbackNode else { return Size(width: 0, height: 0) }
+            return measure(fallback, available: available)
+
         case .spacer:
             return Size(width: 0, height: 0)
 

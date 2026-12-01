@@ -6,12 +6,12 @@ import Testing
 import Foundation
 @testable import SwiftCLIKit
 
-@Suite("Theme")
+@Suite("TerminalTheme")
 struct ThemeTests {
 
     @Test("dark theme has correct name and non-default colors")
     func darkThemeExists() {
-        let theme = Theme.dark
+        let theme = TerminalTheme.dark
         #expect(theme.name == "dark")
         // All semantic colors should be non-default (not all .ansi8(.white))
         #expect(theme.primary != .default || theme.error != .default || theme.success != .default)
@@ -19,13 +19,13 @@ struct ThemeTests {
 
     @Test("light theme has correct name")
     func lightThemeExists() {
-        let theme = Theme.light
+        let theme = TerminalTheme.light
         #expect(theme.name == "light")
     }
 
     @Test("style generation uses correct theme roles")
     func styleGeneration() {
-        let theme = Theme.dark
+        let theme = TerminalTheme.dark
         let style = theme.style(fg: \.error, bg: \.surface, attributes: .bold)
         #expect(style.fg == theme.error)
         #expect(style.bg == theme.surface)
@@ -34,15 +34,15 @@ struct ThemeTests {
 
     @Test("Codable round-trip preserves theme")
     func codableRoundTrip() throws {
-        let original = Theme.dark
+        let original = TerminalTheme.dark
         let data = try JSONEncoder().encode(original)
-        let decoded = try JSONDecoder().decode(Theme.self, from: data)
+        let decoded = try JSONDecoder().decode(TerminalTheme.self, from: data)
         #expect(decoded == original)
     }
 
     @Test("equality: same themes equal, different themes not equal")
     func equalityCheck() {
-        #expect(Theme.dark == Theme.dark)
-        #expect(Theme.dark != Theme.light)
+        #expect(TerminalTheme.dark == TerminalTheme.dark)
+        #expect(TerminalTheme.dark != TerminalTheme.light)
     }
 }

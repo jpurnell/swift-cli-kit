@@ -37,7 +37,7 @@ public enum PortfolioDashboard {
     /// projects table sorted by pass rate (rows selectable, id "portfolio").
     public static func portfolioScene(_ portfolio: Portfolio) -> Node {
         let sorted = portfolio.projects.sorted { $0.passRate > $1.passRate }
-        let summaryColor: ColorRole = portfolio.failingProjects > 0 ? .warning : .success
+        let summaryColor: GUIColorRole = portfolio.failingProjects > 0 ? .warning : .success
         let summary = "\(portfolio.totalProjects) active | \(portfolio.passingProjects) passing | \(portfolio.failingProjects) failing"
         let worst = portfolio.worstCheckers.prefix(3).joined(separator: ", ")
         let pulse = "\(portfolio.totalRuns) runs · \(portfolio.totalOverrides) overrides · worst: \(worst)"
@@ -63,7 +63,7 @@ public enum PortfolioDashboard {
     /// A per-project detail scene: pass rate / runs / overrides summary and a
     /// per-checker table sorted worst-first.
     public static func projectScene(_ project: Portfolio.Project) -> Node {
-        let summaryColor: ColorRole = project.latestPassed ? .success : .destructive
+        let summaryColor: GUIColorRole = project.latestPassed ? .success : .destructive
         let summary = "\(percent(project.passRate)) pass · \(project.runCount) runs · \(project.totalOverrides) overrides"
 
         let checkers = project.checkerPassRates.sorted { $0.value < $1.value }   // worst first

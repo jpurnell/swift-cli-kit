@@ -9,7 +9,7 @@ import SwiftCLIKit
 @Suite("TerminalTokenResolver")
 struct TerminalResolverTests {
 
-    let resolver = TerminalTokenResolver(theme: .dark)
+    let resolver = TerminalTokenResolver()
 
     // MARK: Color
 
@@ -37,7 +37,7 @@ struct TerminalResolverTests {
     @Test("status colors carry a mono prefix so meaning is never color-only")
     func statusMonoPrefix() {
         // On the ASCII mono floor each status role carries its specific prefix.
-        let expectedPrefix: [ColorRole: String] = [.destructive: "!", .success: "+", .warning: "*"]
+        let expectedPrefix: [GUIColorRole: String] = [.destructive: "!", .success: "+", .warning: "*"]
         for (role, prefix) in expectedPrefix {
             let r = resolver.color(role, in: .terminalMono)
             #expect(r.monoPrefix == prefix, "\(role) must carry prefix \"\(prefix)\" on the mono floor")
@@ -83,7 +83,7 @@ struct TerminalResolverTests {
     func glyphHonorsSymbolSet() {
         let custom = OverlaySymbolSet(base: DefaultSymbolSet(),
                                       overrides: [.check: GlyphMapping(sf: "x", unicode: "☑", ascii: "[x]")])
-        let r = TerminalTokenResolver(theme: .dark, symbols: custom)
+        let r = TerminalTokenResolver(symbols: custom)
         #expect(r.glyph(.check, in: .terminalTruecolor).text == "☑")
     }
 

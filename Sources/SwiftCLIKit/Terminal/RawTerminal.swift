@@ -8,6 +8,8 @@ import Foundation
 import Darwin
 #elseif canImport(Glibc)
 import Glibc
+#elseif canImport(Musl)
+import Musl
 #endif
 
 /// Puts a file descriptor into raw (unbuffered, no-echo) terminal mode and restores
@@ -24,7 +26,7 @@ import Glibc
 /// let terminal = RawTerminal(fileDescriptor: pipe.fileHandleForReading.fileDescriptor)
 /// let byte = terminal.readByte()  // Optional(65)
 /// ```
-#if canImport(Darwin) || canImport(Glibc)
+#if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
 private struct RawTerminalState: Sendable {
     var originalTermios: termios?
     var rawModeActive: Bool = false
@@ -38,7 +40,7 @@ private struct RawTerminalState: Sendable {
 public final class RawTerminal: Sendable {
     private let fd: Int32
     private let ownsDescriptor: Bool
-    #if canImport(Darwin) || canImport(Glibc)
+    #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
     private let state: LockedState<RawTerminalState>
     #endif
 
@@ -56,7 +58,7 @@ public final class RawTerminal: Sendable {
             self.fd = fileDescriptor
             self.ownsDescriptor = false
         }
-        #if canImport(Darwin) || canImport(Glibc)
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
         var initial = RawTerminalState()
         var original = termios()
         if tcgetattr(fd, &original) == 0 {
@@ -72,7 +74,7 @@ public final class RawTerminal: Sendable {
     }
 
     deinit {
-        #if canImport(Darwin) || canImport(Glibc)
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
         state.withLock { s in
             if var original = s.originalTermios {
                 tcsetattr(fd, TCSAFLUSH, &original)
@@ -82,6 +84,36 @@ public final class RawTerminal: Sendable {
         if ownsDescriptor {
             close(fd)
         }
+    }
+
+    /// Puts the terminal back to the settings it had before raw mode, which is what a shell expects (for a Ctrl-Z: the shell must find
+    /// a normal terminal). Does nothing if raw mode is not active. ``enterRawMode()`` undoes it.
+    func leaveRawMode() {
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
+        state.withLock { current in
+            guard current.rawModeActive, var original = current.originalTermios else { return }
+            if tcsetattr(fd, TCSAFLUSH, &original) == 0 { current.rawModeActive = false }
+        }
+        #endif
+    }
+
+    /// Enters raw mode again after ``leaveRawMode()``; input typed meanwhile is discarded. Returns whether raw mode is active
+    /// afterwards, and `true` for a descriptor that is not a terminal, which has no settings to change.
+    @discardableResult
+    func enterRawMode() -> Bool {
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
+        return state.withLock { current -> Bool in
+            guard let original = current.originalTermios else { return true }
+            if current.rawModeActive { return true }
+            var raw = original
+            cfmakeraw(&raw)
+            guard tcsetattr(fd, TCSAFLUSH, &raw) == 0 else { return false }
+            current.rawModeActive = true
+            return true
+        }
+        #else
+        return true
+        #endif
     }
 
     /// The descriptor bytes are read from, for waiting on it with `poll(2)`.
@@ -98,7 +130,7 @@ public final class RawTerminal: Sendable {
 
     /// Whether raw terminal mode was successfully activated.
     public var isRawMode: Bool {
-        #if canImport(Darwin) || canImport(Glibc)
+        #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
         return state.withLock { $0.rawModeActive }
         #else
         return false

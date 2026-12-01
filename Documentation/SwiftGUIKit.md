@@ -73,7 +73,7 @@ let view = SwiftUIRenderer().view(for: scene) { action in
 
 ## The token system — HIG by deference
 
-A `TokenResolver` maps semantic roles (`ColorRole.accent`, `TypeRole.heading`,
+A `TokenResolver` maps semantic roles (`GUIColorRole.accent`, `GUITypeRole.heading`,
 `SpaceToken.m`) to concrete values for a surface, reading a `DesignContext`
 (appearance, density, glyph capability, color depth, surface kind).
 
@@ -81,9 +81,9 @@ The Apple resolver resolves *by deference*:
 
 | Role | Resolves to |
 |------|-------------|
-| `ColorRole.accent` | `.orange` (system orange; not the person's own system accent) |
-| `ColorRole.destructive` / `.success` / `.warning` | `.red` / `.green` / `.yellow` |
-| `TypeRole.body` / `.heading` / `.title` | `.body` / `.headline` / `.largeTitle` (Dynamic Type) |
+| `GUIColorRole.accent` | `.orange` (system orange; not the person's own system accent) |
+| `GUIColorRole.destructive` / `.success` / `.warning` | `.red` / `.green` / `.yellow` |
+| `GUITypeRole.body` / `.heading` / `.title` | `.body` / `.headline` / `.largeTitle` (Dynamic Type) |
 | symbols | SF Symbols |
 | spacing | the system metrics |
 
@@ -102,8 +102,8 @@ on.
 - **Terminal:** `.accent` is `ColorToken.accent` as truecolor (`#FF9230` in a dark context,
   `#FF8D28` in a light one), then degraded to the context's colour depth: 256-colour `209` / `208`,
   16-colour yellow, and bold-on-default on the mono floor. High-contrast and system appearances
-  resolve as dark. `Theme.primary` no longer decides the accent; every other role still comes from
-  the `Theme`.
+  resolve as dark. `TerminalTheme.primary` no longer decides the accent; every other role still comes from
+  the DesignTokens `Theme`.
 - **Apple platforms:** the resolver defers to the system, so `.accent` is `Color.orange`. It does
   not detect a custom system accent: how to tell macOS's "multicolor" setting from an explicit
   blue is unverified.
@@ -159,6 +159,66 @@ Every node renders on both surfaces; every interactive node dispatches a
 `NodeAction`.
 
 ---
+
+## Adding a node of your own
+
+`Node` is closed: new built-in cases arrive only in a major version (ADR-001). When a package needs a node the library does not define, it
+conforms to `RenderableNode` and uses `Node.custom`. The one thing every custom node must supply is `fallback()`, a tree of standard
+nodes, so it draws on every surface. A surface can do better by adopting its own refinement.
+
+```swift
+import SwiftCLIKit
+import SwiftGUIKit
+
+/// A short label in brackets, such as `[OK]`, that reacts to Enter.
+struct Badge: TerminalInteractiveNode, Equatable {
+    let text: String
+
+    var kind: String { "badge" }
+    var id: String? { "badge" }          // interactive: the app finds it by this
+
+    // Required: what every surface draws if it has nothing better.
+    func fallback() -> Node {
+        .paragraph(text: "[\(text)]", alignment: .left, wrap: false, color: .accent)
+    }
+
+    // Optional, for the terminal: size and draw it yourself.
+    func measure(available: Size) -> Size { Size(width: min(text.count + 2, available.width), height: 1) }
+    func render(into frame: inout Frame, resolver: any TokenResolver, context: DesignContext) {
+        let accent = resolver.color(.accent, in: context)
+        frame.writeText("[\(text)]", x: 0, y: 0, fg: accent.color, attributes: accent.attributes)
+    }
+
+    // Optional, for the terminal: react to a key.
+    func handle(_ key: Key) -> NodeAction? {
+        key == .enter ? .custom(id: "badge", name: "pressed", value: text) : nil
+    }
+}
+
+let scene = Node.stack(axis: .vertical, spacing: .xs, children: [
+    StackChild(.custom(Badge(text: "OK")), size: .fixed(1)),
+])
+```
+
+- **Equality.** A node that is `Equatable` is compared by value (same type, equal fields). One that is not is never the same as another,
+  so it is always redrawn.
+- **Interaction, the way built-in nodes work.** SwiftGUIKit has no focus engine: your app owns the key loop and decides which node has
+  focus. It finds the node and hands it the key:
+
+  ```swift
+  if let badge = scene.customNode(id: "badge") as? any TerminalInteractiveNode,
+     let action = badge.handle(.enter) {
+      // action == .custom(id: "badge", name: "pressed", value: "OK"): update your model and re-derive the scene.
+  }
+  ```
+
+  `customNode(id:)` walks the scene (through stacks, padding and blocks; the first match in document order wins) and does not look
+  inside a node's `fallback()`.
+- **SwiftUI.** Adopt `SwiftUIRenderableNode` in `SwiftGUIKitSwiftUI` and return a view; it receives the renderer's token resolver and
+  the app's `onAction`, where it reports what the person did as `NodeAction.custom(id:name:value:)` or an existing case. A node without it
+  is drawn through its fallback.
+- **Mistakes the renderer survives.** A `fallback()` that is itself `.custom` draws nothing and measures zero, so it cannot loop.
+  Keep `fallback()` cheap: a renderer may call it every frame.
 
 ## Requirements
 

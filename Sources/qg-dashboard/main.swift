@@ -16,6 +16,8 @@ import SwiftCLIKit
 import Darwin
 #elseif canImport(Glibc)
 import Glibc
+#elseif canImport(Musl)
+import Musl
 #endif
 
 // Read the whole JSON payload from stdin, in bounded chunks against an explicit ceiling.
@@ -33,7 +35,8 @@ do {
 let width = 60
 let height = max(8, checks.count + 6)   // border + summary + gaps + rows + gauge
 
-let isTTY = isatty(fileno(stdout)) != 0
+// STDOUT_FILENO rather than fileno(stdout): on Glibc `stdout` is a mutable global, which strict concurrency rejects.
+let isTTY = isatty(STDOUT_FILENO) != 0
 let noColor = ProcessInfo.processInfo.environment["NO_COLOR"] != nil
 
 let output = (isTTY && !noColor)

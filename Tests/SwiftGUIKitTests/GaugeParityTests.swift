@@ -11,7 +11,7 @@ import SwiftCLIKit
 @Suite("Gauge parity (token→node→cell == legacy)")
 struct GaugeParityTests {
 
-    private let resolver = TerminalTokenResolver(theme: .dark)
+    private let resolver = TerminalTokenResolver()
     private let ctx = DesignContext.terminalTruecolor
 
     private func makeFrame(width: Int, height: Int) -> Frame {
@@ -19,8 +19,8 @@ struct GaugeParityTests {
         return Frame(buffer: buf, rect: Rect(x: 0, y: 0, width: width, height: height))
     }
 
-    /// The `CellStyle` a `ColorRole` resolves to on this context.
-    private func tokenStyle(_ role: ColorRole) -> CellStyle {
+    /// The `CellStyle` a `GUIColorRole` resolves to on this context.
+    private func tokenStyle(_ role: GUIColorRole) -> CellStyle {
         let r = resolver.color(role, in: ctx)
         return CellStyle(fg: r.color, bg: .default, attributes: r.attributes)
     }

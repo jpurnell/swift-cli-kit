@@ -38,7 +38,7 @@ struct ParagraphParityTests {
 
     @Test("parity across text × alignment × wrap × size")
     func parityMatrix() {
-        let renderer = CellRenderer(resolver: TerminalTokenResolver(theme: .dark), context: .terminalTruecolor)
+        let renderer = CellRenderer(resolver: TerminalTokenResolver(), context: .terminalTruecolor)
         let texts = ["", "short", "the quick brown fox jumps over the lazy dog", "line one\nline two"]
         for text in texts {
             for alignment in [Paragraph.Alignment.left, .center, .right] {

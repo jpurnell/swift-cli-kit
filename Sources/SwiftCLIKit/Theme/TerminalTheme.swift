@@ -1,4 +1,4 @@
-// Theme.swift
+// TerminalTheme.swift
 // SwiftCLIKit
 // Created by Justin Purnell on 2026-04-10.
 
@@ -10,9 +10,9 @@ import Foundation
 /// values, making it easy to restyle an entire application by swapping themes.
 ///
 /// ```swift
-/// let style = Theme.dark.style(fg: \.error, bg: \.surface, attributes: .bold)
+/// let style = TerminalTheme.dark.style(fg: \.error, bg: \.surface, attributes: .bold)
 /// ```
-public struct Theme: Sendable, Codable, Equatable {
+public struct TerminalTheme: Sendable, Codable, Equatable {
     /// The display name of this theme.
     public var name: String
     /// The primary accent color.
@@ -43,7 +43,7 @@ public struct Theme: Sendable, Codable, Equatable {
     public var highlightText: Color
 
     /// A dark theme preset.
-    public static let dark = Theme(
+    public static let dark = TerminalTheme(
         name: "dark",
         primary: .truecolor(r: 97, g: 175, b: 239),
         secondary: .truecolor(r: 152, g: 195, b: 121),
@@ -61,7 +61,7 @@ public struct Theme: Sendable, Codable, Equatable {
     )
 
     /// A light theme preset.
-    public static let light = Theme(
+    public static let light = TerminalTheme(
         name: "light",
         primary: .truecolor(r: 0, g: 122, b: 204),
         secondary: .truecolor(r: 56, g: 132, b: 60),
@@ -85,8 +85,8 @@ public struct Theme: Sendable, Codable, Equatable {
     ///   - attributes: Text attributes to apply.
     /// - Returns: A ``CellStyle`` configured from the theme.
     public func style(
-        fg role: KeyPath<Theme, Color>,
-        bg bgRole: KeyPath<Theme, Color> = \.background,
+        fg role: KeyPath<TerminalTheme, Color>,
+        bg bgRole: KeyPath<TerminalTheme, Color> = \.background,
         attributes: CellAttributes = []
     ) -> CellStyle {
         CellStyle(fg: self[keyPath: role], bg: self[keyPath: bgRole], attributes: attributes)

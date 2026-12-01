@@ -24,6 +24,8 @@ let package = Package(
         .executable(name: "qg-dashboard", targets: ["qg-dashboard"]),
         .executable(name: "QGDashboardApp", targets: ["QGDashboardApp"]),
         .executable(name: "swiftclikit-examples", targets: ["swiftclikit-examples"]),
+        .executable(name: "swiftclikit-probe-terminal", targets: ["swiftclikit-probe-terminal"]),
+        .executable(name: "swiftclikit-playground", targets: ["swiftclikit-playground"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-nio-ssh.git", from: "0.15.0"),
@@ -39,7 +41,7 @@ let package = Package(
         // The design system's values as Foundation-only data (expected to build on Linux, untested). SwiftGUIKit's
         // terminal resolver reads the accent from it, so one accent decision reaches every surface.
         // Public repository, fetched over HTTPS like the rest of the fleet.
-        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.2.0"),
+        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.16.0"),
     ],
     targets: [
         .target(
@@ -54,7 +56,10 @@ let package = Package(
         ),
         .target(
             name: "SwiftGUIKitSwiftUI",
-            dependencies: ["SwiftGUIKit", "SwiftCLIKit"]
+            dependencies: [
+                "SwiftGUIKit", "SwiftCLIKit",
+                .product(name: "DesignTokens", package: "DesignTokens"),
+            ]
         ),
         .target(
             name: "QualityGateDashboard",
@@ -84,6 +89,37 @@ let package = Package(
             ],
             path: "Sources/swiftclikit-examples"
         ),
+        // Asks the terminal it is run in for its colours and prints exactly what came back: the measurement behind the
+        // terminal colour detection proposal. Run by a person; not part of any test.
+        .executableTarget(
+            name: "swiftclikit-probe-terminal",
+            dependencies: [
+                "SwiftCLIKit",
+                "SwiftGUIKit",
+                .product(name: "DesignTokens", package: "DesignTokens"),
+            ],
+            path: "Sources/swiftclikit-probe-terminal"
+        ),
+        // The widget playground: its model, demos and lessons, kept apart from the executable so they can be tested.
+        .target(
+            name: "SwiftCLIKitPlayground",
+            dependencies: [
+                "SwiftCLIKit",
+                "SwiftGUIKit",
+                .product(name: "DesignTokens", package: "DesignTokens"),
+            ]
+        ),
+        .executableTarget(
+            name: "swiftclikit-playground",
+            dependencies: ["SwiftCLIKitPlayground"]
+        ),
+        .testTarget(
+            name: "SwiftCLIKitPlaygroundTests",
+            dependencies: [
+                "SwiftCLIKitPlayground", "SwiftCLIKit", "SwiftGUIKit",
+                .product(name: "DesignTokens", package: "DesignTokens"),
+            ]
+        ),
         .testTarget(
             name: "SwiftCLIKitTests",
             dependencies: ["SwiftCLIKit"]
@@ -105,7 +141,10 @@ let package = Package(
         ),
         .testTarget(
             name: "SwiftGUIKitSwiftUITests",
-            dependencies: ["SwiftGUIKitSwiftUI", "SwiftGUIKit"]
+            dependencies: [
+                "SwiftGUIKitSwiftUI", "SwiftGUIKit",
+                .product(name: "DesignTokens", package: "DesignTokens"),
+            ]
         ),
         .testTarget(
             name: "QualityGateDashboardTests",

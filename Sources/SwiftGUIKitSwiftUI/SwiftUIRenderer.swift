@@ -176,6 +176,13 @@ public struct SwiftUIRenderer {
                 ? AnyView(VStack(alignment: .leading, spacing: sp) { kids })
                 : AnyView(HStack(spacing: sp) { kids })
 
+        case let .custom(custom):
+            if let native = custom.value as? any SwiftUIRenderableNode {
+                return native.view(resolver: resolver, onAction: onAction)
+            }
+            guard let fallback = custom.fallbackNode else { return AnyView(EmptyView()) }
+            return view(for: fallback, onAction: onAction)
+
         case .spacer:
             return AnyView(Spacer())
 
@@ -414,7 +421,7 @@ public struct SwiftUIRenderer {
     /// is user-driven, so `focusedIndex` drives only the visual emphasis here.
     @ViewBuilder
     private func formView(fields: [FormFieldData], focusedIndex: Int, errors: [String: String],
-                          color: ColorRole, onAction: @escaping @Sendable (NodeAction) -> Void) -> some View {
+                          color: GUIColorRole, onAction: @escaping @Sendable (NodeAction) -> Void) -> some View {
         VStack(alignment: .leading, spacing: resolver.spacing(.m)) {
             ForEach(fields.indices, id: \.self) { i in
                 let field = fields[i]

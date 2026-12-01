@@ -44,11 +44,23 @@ public struct KeyReader: Sendable {
     ///     A longer paste is refused whole — never truncated — and reported as
     ///     ``Key/unknown(_:)``. Negative values are treated as zero.
     ///     Defaults to ``defaultMaxPasteBytes``.
-    public init(terminal: RawTerminal, maxPasteBytes: Int = KeyReader.defaultMaxPasteBytes) {
+    ///   - recognizesColorReplies: Whether to take terminal colour replies out of the key stream and deliver them on
+    ///     ``colorReplies``; see ``KeyDecoder/recognizesColorReplies`` for the cost (Alt-] arrives as a bare Escape).
+    public init(terminal: RawTerminal, maxPasteBytes: Int = KeyReader.defaultMaxPasteBytes, recognizesColorReplies: Bool = false) {
         self.terminal = terminal
         self.maxPasteBytes = max(0, maxPasteBytes)
+        self.recognizesColorReplies = recognizesColorReplies
         self.waiter = InputWaiter()
+        self.relay = ColorReplyRelay()
     }
+
+    /// Whether colour replies are taken out of the key stream.
+    public let recognizesColorReplies: Bool
+
+    private let relay: ColorReplyRelay
+
+    /// Colour replies found while reading keys, as they arrive. One consumer; empty unless ``recognizesColorReplies`` is on.
+    public var colorReplies: AsyncStream<OSCColorReply> { relay.stream }
 
     /// The next key, waiting without blocking a cooperative thread.
     ///
@@ -77,7 +89,7 @@ public struct KeyReader: Sendable {
 
     /// Reads one key, giving up between keys once `cancellation` is set.
     private func readKey(unless cancellation: ReadCancellation) -> Key? {
-        var decoder = KeyDecoder(maxPasteBytes: maxPasteBytes)
+        var decoder = KeyDecoder(maxPasteBytes: maxPasteBytes, recognizesColorReplies: recognizesColorReplies)
         // Every byte either completes a key, advances the decoder, or ends a refused paste, and a
         // wake that isn't this call's is drained; so this ends at end of input at the latest.
         // Between keys a cancellation ends the read; inside a key it doesn't, and the read goes on.
@@ -93,7 +105,9 @@ public struct KeyReader: Sendable {
                 continue
             case .readable:
                 guard let byte = terminal.readByte() else { return decoder.finish() }
-                if let key = decoder.feed(byte) { return key }
+                let key = decoder.feed(byte)
+                for reply in decoder.takeColorReplies() { relay.deliver(reply) }
+                if let key { return key }
                 if decoder.isFinished { return nil }
             }
         }
@@ -113,13 +127,33 @@ public struct KeyReader: Sendable {
     /// `.unknown(0x1B)`. Decoding is ``KeyDecoder``'s.
     /// - Returns: The decoded ``Key``, or `nil` on EOF.
     public func readKey() -> Key? {
-        var decoder = KeyDecoder(maxPasteBytes: maxPasteBytes)
+        var decoder = KeyDecoder(maxPasteBytes: maxPasteBytes, recognizesColorReplies: recognizesColorReplies)
         // Every byte either completes a key, advances the decoder, or ends a refused paste, so
         // this ends at end of input at the latest.
         while let byte = terminal.readByte() {
-            if let key = decoder.feed(byte) { return key }
+            let key = decoder.feed(byte)
+            for reply in decoder.takeColorReplies() { relay.deliver(reply) }
+            if let key { return key }
             if decoder.isFinished { return nil }
         }
         return decoder.finish()
+    }
+}
+
+/// Carries colour replies from the thread that reads keys to whoever is listening.
+private final class ColorReplyRelay: Sendable {
+    let stream: AsyncStream<OSCColorReply>
+    private let continuation: AsyncStream<OSCColorReply>.Continuation
+
+    init() {
+        (stream, continuation) = AsyncStream.makeStream(of: OSCColorReply.self, bufferingPolicy: .unbounded)
+    }
+
+    deinit {
+        continuation.finish()
+    }
+
+    func deliver(_ reply: OSCColorReply) {
+        continuation.yield(reply)
     }
 }
