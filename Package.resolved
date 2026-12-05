@@ -1,13 +1,13 @@
 {
-  "originHash" : "b9299fea6b4ad2c6fdd516c2a70863c0478d4582d3e6ebbeb78eb81a1ab4783c",
+  "originHash" : "783cfa79cbf000d858cd06a50a496db242185eb12b633b95abf57dda0a82d2cc",
   "pins" : [
     {
       "identity" : "designtokens",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/jpurnell/DesignTokens.git",
       "state" : {
-        "revision" : "f05a27a53abbbe6f8b244b44996affb4492a21ce",
-        "version" : "0.18.0"
+        "revision" : "3dd4adac6ebde12e9f1a75a59e292f0ca8e307d4",
+        "version" : "0.25.1"
       }
     },
     {

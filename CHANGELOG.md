@@ -7,14 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- **Ctrl-Z is ignored where nothing could resume the process, and no longer tears the screen down for nothing** (found by the owner running the playground with `ssh -t host 'cd … && …playground'`, 2026-12-01). Over `ssh -t host command` the command is the session leader of its terminal and there is no shell with job control, so the kernel discards the SIGTSTP stop: the app put the terminal back, did not stop, and redrew. The runtime now asks `SignalSource.canSuspend()` first and does nothing where the answer is no. The stop goes to the whole foreground process group, as the terminal driver would (so `swift run` or a wrapper stops with it). **Removed:** the SIGSTOP fallback for a process with no controlling terminal; where the stop is discarded nothing can resume a SIGSTOPped process and the session would hang. Tests: a real zsh with job control on a pseudo-terminal (it prints `suspended`, `fg` redraws, `q` returns to the prompt), and a process with no controlling terminal (Ctrl-Z ignored, still answering), 8 runs each in a row. The guide says where it works.
-- **Measured over SSH** (owner, 2026-12-01, Terminal.app into a remote machine): both colours and the device attributes back in 12 ms (`over SSH: yes`; foreground #00FF00, background #000000); the remote terminal is the local one, so the answer is Terminal.app's, relayed.
+## [3.0.1] - 2026-12-05
 
-- **A DocC tutorial, "Build a counter"** (`SwiftCLIKit.docc/Tutorials`): two sections and five steps, each step a whole program (`Resources/counter-step-1…5.swift`) so any of them can be run, with `previousFile:` so DocC shows each step as a diff against the last. Its code is compiled by the gate: `doc-code` now reads `.tutorial` files (quality-gate-swift, branch `feature/doc-code-tutorials`), which is what makes a tutorial safe to ship; it is not run by the gate release the commit hook uses until that checker is released. `swift package generate-documentation --target SwiftCLIKit` builds it with no warnings.
+### Fixed
 
-- **Ctrl-Z measured in a real shell** (owner, 2026-12-01): in Terminal.app `swift run swiftclikit-playground`, Ctrl-Z gives `zsh: suspended`, and `fg` redraws the whole playground; this is the SIGTSTP path the pseudo-terminal test cannot reach. In Ghostty it did nothing here because the owner's config binds `ctrl+z` to `close_surface` (the terminal swallows the key; the guide now says so). Not measured: Ctrl-Z over SSH from a terminal that passes the key through.
+- **3.0.0 did not build on toolchains older than Xcode 27.** DesignTokens 0.16.0 to 0.25.0 declared no platform floors, so Xcode 26.6 built it at macOS 10.13, where `withoutEscapingSlashes` does not exist. `SwiftGUIKit` now requires DesignTokens **0.25.1**, which declares them. This was the `build`, `test`, `unreachable` and `xcode-build` failure in the public repository's CI. Test: `PlatformFloorTests`.
 
-- **Measured in Terminal.app and Ghostty** (owner, 2026-12-01): both answer the colour questions and the device attributes in about 0.6 ms (`project/plans/proposals/2026-11-26_TerminalColorDetection_Phases2to5.md` has the bytes). iTerm2 and SSH are not measured yet.
+### Changed
+
+- Example addresses in the SSH documentation and tests now use the reserved `192.0.2.0/24` range instead of private `10.0.x.x` addresses. No behaviour change in the library.
+
+- **Measured in iTerm2** (owner, 2026-12-02, `TERM_PROGRAM=iTerm.app`, a light profile): both colours and the device attributes back in 3.7 ms, 79 bytes. iTerm2 ends its replies with ST (`ESC \`), where Terminal.app, Ghostty and tmux use BEL, and the library read them correctly: background #FAFAFA, foreground #101010, `dark=false`, confidence `queried`, so the Swiss accent (2.21:1) was fitted to #DE7401 at 3:1 and #B35C00 at 4.5:1. Ctrl-Z in the playground printed `zsh: suspended` and `fg` printed `continued`. That completes the terminals planned for measurement; there is nothing left unmeasured in the 3.0.0 plan.
 
 ## [3.0.0] - 2026-12-01
 
@@ -33,6 +36,17 @@ SwiftCLIKit 3.0.0 makes `App.run` real and adds what the framework was missing a
 - **Dependents checked against 3.0.0-beta.1** (`plans/proposals/2026-11-26_3.0.0_Scope.md` §5c). One more source break than the ledger had: a `switch` over `Event` in a command-line game client needs `.terminalColors`; the migration guide already says so. Four dependents now require `from: "3.0.0-beta.1"`.
 
 - **Migration guide for 3.0** (`Documentation/MigratingTo3Guide.md`): the renames, the new enum cases to handle, the DesignTokens floor, and the 2.x call forms the API diff reports as removed but that still compile. Three tests (`MigrationSourceCompatibilityTests` in SwiftCLIKit, SwiftGUIKit and SwiftGUIKitSwiftUI) pin those call forms exactly as 2.x wrote them.
+
+### Measured and finished after the first cut of this section
+
+- **Ctrl-Z is ignored where nothing could resume the process, and no longer tears the screen down for nothing** (found by the owner running the playground with `ssh -t host 'cd … && …playground'`, 2026-12-01). Over `ssh -t host command` the command is the session leader of its terminal and there is no shell with job control, so the kernel discards the SIGTSTP stop: the app put the terminal back, did not stop, and redrew. The runtime now asks `SignalSource.canSuspend()` first and does nothing where the answer is no. The stop goes to the whole foreground process group, as the terminal driver would (so `swift run` or a wrapper stops with it). **Removed:** the SIGSTOP fallback for a process with no controlling terminal; where the stop is discarded nothing can resume a SIGSTOPped process and the session would hang. Tests: a real zsh with job control on a pseudo-terminal (it prints `suspended`, `fg` redraws, `q` returns to the prompt), and a process with no controlling terminal (Ctrl-Z ignored, still answering), 8 runs each in a row. The guide says where it works.
+- **Measured over SSH** (owner, 2026-12-01, Terminal.app into a remote machine): both colours and the device attributes back in 12 ms (`over SSH: yes`; foreground #00FF00, background #000000); the remote terminal is the local one, so the answer is Terminal.app's, relayed.
+
+- **A DocC tutorial, "Build a counter"** (`SwiftCLIKit.docc/Tutorials`): two sections and five steps, each step a whole program (`Resources/counter-step-1…5.swift`) so any of them can be run, with `previousFile:` so DocC shows each step as a diff against the last. Its code is compiled by the gate: `doc-code` now reads `.tutorial` files (quality-gate-swift, branch `feature/doc-code-tutorials`), which is what makes a tutorial safe to ship; it is not run by the gate release the commit hook uses until that checker is released. `swift package generate-documentation --target SwiftCLIKit` builds it with no warnings.
+
+- **Ctrl-Z measured in a real shell** (owner, 2026-12-01): in Terminal.app `swift run swiftclikit-playground`, Ctrl-Z gives `zsh: suspended`, and `fg` redraws the whole playground; this is the SIGTSTP path the pseudo-terminal test cannot reach. In Ghostty it did nothing here because the owner's config binds `ctrl+z` to `close_surface` (the terminal swallows the key; the guide now says so). Not measured: Ctrl-Z over SSH from a terminal that passes the key through.
+
+- **Measured in Terminal.app and Ghostty** (owner, 2026-12-01): both answer the colour questions and the device attributes in about 0.6 ms (`project/plans/proposals/2026-11-26_TerminalColorDetection_Phases2to5.md` has the bytes). iTerm2 and SSH are not measured yet.
 
 ## [3.0.0-beta.1] - 2026-11-29
 

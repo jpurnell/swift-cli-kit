@@ -98,7 +98,7 @@ Window controls, menu and scroll-bar geometry and the surface recipes the pixel 
 DesignTokens are not drawn by SwiftGUIKit in 3.0.0. Nothing in SwiftGUIKit draws chrome from them yet, and how a pixel recipe
 reads in a 2:1 cell grid is unproven; adding them later is source-compatible. See ADR-003.
 
-Requires DesignTokens 0.16.0 or later (tested at 0.16.0 and 0.18.0).
+Requires DesignTokens 0.25.1 or later (tested at 0.25.1).
 
 ## Surface recipes and window controls
 

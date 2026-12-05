@@ -86,8 +86,8 @@ byte after it are dropped. If that matters to your app, create the backend yours
 ## Seeing what your terminal does
 
 `swift run swiftclikit-probe-terminal` asks the terminal it runs in and prints the exact bytes that came back, how long they took and
-the library's verdict, so "does this terminal answer?" is a measurement. Whether Terminal.app, iTerm2, tmux and SSH answer has not
-been measured by the library's authors: run it and look.
+the library's verdict, so "does this terminal answer?" is a measurement. Terminal.app, Ghostty, iTerm2, tmux and SSH (from Terminal.app) have each been measured to answer, in about a millisecond or
+three (see the changelog for 3.0.0 and later); for any other terminal, run it and look.
 
 ## Testing
 

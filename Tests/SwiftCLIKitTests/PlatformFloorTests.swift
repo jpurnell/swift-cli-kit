@@ -208,6 +208,16 @@ struct PlatformFloorTests {
         #expect(PlatformFloorScan.declaredMacOSFloor(manifest: manifest) == 14)
     }
 
+    @Test("DesignTokens is required at a version that declares its own platform floors")
+    func designTokensDeclaresFloors() throws {
+        // 0.16.0 to 0.25.0 declare none, so an older toolchain builds them at macOS 10.13 and fails.
+        let manifest = try String(
+            contentsOf: PlatformFloorScan.packageRoot.appendingPathComponent("Package.swift"),
+            encoding: .utf8
+        )
+        #expect(manifest.contains(#"DesignTokens.git", from: "0.25.1")"#))
+    }
+
     @Test("The scan sees the sources it is meant to guard")
     func scanReachesSources() {
         let files = PlatformFloorScan.swiftFiles(
