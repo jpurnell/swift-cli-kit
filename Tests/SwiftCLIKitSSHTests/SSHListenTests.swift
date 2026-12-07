@@ -64,22 +64,18 @@ struct SSHListenTests {
         #expect(line.hasPrefix("SSH-2.0-"))
     }
 
-    @Test("close() ends waitUntilClosed(), the port stops accepting, and closing again is no error")
+    /// That the socket stops accepting is checked in `SSHListenerCloseTests`, on the listener's
+    /// channel: connecting to the freed port here could reach another test's server.
+    @Test("close() ends waitUntilClosed(), and closing again is no error")
     func closes() async throws {
         let server = SSHServer(port: 0, configuration: SSHConfiguration(authMode: .publicKey))
         let listener = try await server.listen { _, _ in }
-        let port = listener.port
 
-        async let waited: Void = listener.waitUntilClosed()
-        try await listener.close()
-        try await waited
-        try await listener.close()
-
-        let group = MultiThreadedEventLoopGroup(numberOfThreads: 1)
-        await #expect(throws: (any Error).self) {
-            try await ClientBootstrap(group: group).connect(host: SSHServer.loopbackHost, port: port).get()
-        }
-        try await group.shutdownGracefully()
+        let waiting = Task { try await listener.waitUntilClosed() }
+        await #expect(throws: Never.self) { try await listener.close() }
+        await #expect(throws: Never.self) { try await waiting.value }
+        await #expect(throws: Never.self) { try await listener.close() }
+        await #expect(throws: Never.self) { try await listener.waitUntilClosed() }
     }
 
     @Test("A host key file that can't be used throws from listen, before anything listens")

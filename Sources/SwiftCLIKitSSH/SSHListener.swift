@@ -13,7 +13,9 @@ public actor SSHListener {
     /// The port the server bound: the one it was given, or the system's choice when that was 0.
     public nonisolated let port: Int
 
-    private let channel: any Channel
+    /// The listening socket. Internal so tests can see it close without probing a port number
+    /// that another listener may already have been given.
+    let channel: any Channel
     private let group: MultiThreadedEventLoopGroup
     private var shutDown = false
 

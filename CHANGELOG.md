@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-07
+
+### Fixed
+
+- **A flaky SSH test.** `SSHListenTests.closes()` checked that a closed listener stops accepting by connecting to its freed port and expecting a refusal. Every SSH test binds port 0, so the system could hand that port to another test's server running in parallel, which accepted the probe: the public repository's CI failed this way once on 3.0.2 (it passed 15 runs locally and 40 on a second machine). The check is now `SSHListenerCloseTests`, which asks the listener's own channel whether it is still active, and `closes()` keeps the public half (close ends `waitUntilClosed()`, closing twice is no error). `SSHListener.channel` is internal instead of private so the test can see it. No behaviour change in the library.
+
 ## [3.0.2] - 2026-12-07
 
 ### Fixed
