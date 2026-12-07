@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-07
+
+### Fixed
+
+- **3.0.1 did not fix the build on Xcode 26.6; this does.** 3.0.1 cleared the platform-floor error in DesignTokens, which exposed a second one behind it: `ThemeWater.swift` (DesignTokens 0.19.0 to 0.29.0, pulled in because 3.0.1 moved the requirement from 0.18.0 to 0.25.1) made Xcode 26's type checker give up ("unable to type-check this expression in reasonable time"). `SwiftGUIKit` now requires DesignTokens **0.29.1**, whose CI builds its libraries on Xcode 26.6. Test: `PlatformFloorTests.designTokensBuildsOnOlderToolchains`.
+
 ## [3.0.1] - 2026-12-05
 
 ### Fixed

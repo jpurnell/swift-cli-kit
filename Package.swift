@@ -41,7 +41,7 @@ let package = Package(
         // The design system's values as Foundation-only data (expected to build on Linux, untested). SwiftGUIKit's
         // terminal resolver reads the accent from it, so one accent decision reaches every surface.
         // Public repository, fetched over HTTPS like the rest of the fleet.
-        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.25.1"),
+        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.29.1"),
     ],
     targets: [
         .target(

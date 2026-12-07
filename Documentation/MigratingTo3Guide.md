@@ -45,7 +45,7 @@ A theme now also lives in `DesignContext` and can change while the app runs ([Sw
 
 ## 4. Raise DesignTokens
 
-`SwiftGUIKit` and `SwiftGUIKitSwiftUI` need DesignTokens **0.25.1** or later since 3.0.1 (0.16.0 in 3.0.0, 0.6.0 before). 0.14.0 and earlier do not build on Linux,
+`SwiftGUIKit` and `SwiftGUIKitSwiftUI` need DesignTokens **0.29.1** or later since 3.0.2 (0.16.0 in 3.0.0, 0.6.0 before). 0.14.0 and earlier do not build on Linux,
 and 0.15.0 moved a file SwiftCLIKit does not use into a separate target. A package that pins DesignTokens lower must raise its pin.
 
 ## 5. What looks removed but still compiles

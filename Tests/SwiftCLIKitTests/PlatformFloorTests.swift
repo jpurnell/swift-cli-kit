@@ -208,14 +208,19 @@ struct PlatformFloorTests {
         #expect(PlatformFloorScan.declaredMacOSFloor(manifest: manifest) == 14)
     }
 
-    @Test("DesignTokens is required at a version that declares its own platform floors")
-    func designTokensDeclaresFloors() throws {
-        // 0.16.0 to 0.25.0 declare none, so an older toolchain builds them at macOS 10.13 and fails.
+    @Test("DesignTokens is required at a version that builds on Xcode 26")
+    func designTokensBuildsOnOlderToolchains() throws {
+        // 0.16.0 to 0.25.0 declare no platform floors, so Xcode 26 builds them at macOS 10.13 and fails; 0.25.1 to 0.29.0 add
+        // them but `ThemeWater.swift` still defeats Xcode 26's type checker. 0.29.1 is the first that its CI builds there.
         let manifest = try String(
             contentsOf: PlatformFloorScan.packageRoot.appendingPathComponent("Package.swift"),
             encoding: .utf8
         )
-        #expect(manifest.contains(#"DesignTokens.git", from: "0.25.1")"#))
+        let marker = #"DesignTokens.git", from: ""#
+        let range = try #require(manifest.range(of: marker))
+        let version = manifest[range.upperBound...].prefix(while: { $0 != "\"" })
+        let parts = version.split(separator: ".").compactMap { Int($0) }
+        #expect(parts.count == 3 && parts.lexicographicallyPrecedes([0, 29, 1]) == false, "from: \"\(version)\"")
     }
 
     @Test("The scan sees the sources it is meant to guard")
