@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-08
+
+The package builds on Linux again. No source change and no API change.
+
+### Fixed
+
+- **Linux build.** DesignTokens 0.25.0 to 0.29.1 did not compile on Linux (a call that only full Foundation has, behind
+  an import that prefers `FoundationEssentials`), so this package did not either: the failure was in the dependency
+  and none of this package's own sources were reached. The minimum is now DesignTokens 0.29.2, which fixes it, and
+  the lockfile pins it. On Ubuntu x86_64 with Swift 6.4.3 the package builds and 1,276 of 1,283 tests pass.
+
+### Known
+
+- **Seven tests in `OSSignalsSuspendTests` fail on Linux** when run over SSH with no terminal attached: SIGTSTP,
+  SIGCONT and SIGQUIT are never observed. Not investigated; it may be the missing terminal and not the code.
+
 ## [3.1.0] - 2026-12-08
 
 The SSH server reads ECDSA P-384 host keys, and the keys it generates are P-384. Additive: an Ed25519 key file loads exactly as before, no signature changed, and no existing server's host key changes unless its operator points it at a new file.

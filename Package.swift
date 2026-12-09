@@ -38,10 +38,11 @@ let package = Package(
         // SwiftCLIKitSSH can build an `NIOSSHPrivateKey` from a host key file; nothing new is
         // resolved or linked. The owner's minimum for the stack is 5.1.2.
         .package(url: "https://github.com/apple/swift-crypto.git", from: "5.1.2"),
-        // The design system's values as Foundation-only data (expected to build on Linux, untested). SwiftGUIKit's
+        // The design system's values as Foundation-only data. 0.29.2 is the first release since 0.25.0 that compiles on
+        // Linux, so it is the minimum: a lower one resolves a version a Linux consumer cannot build. SwiftGUIKit's
         // terminal resolver reads the accent from it, so one accent decision reaches every surface.
         // Public repository, fetched over HTTPS like the rest of the fleet.
-        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.29.1"),
+        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.29.2"),
     ],
     targets: [
         .target(
