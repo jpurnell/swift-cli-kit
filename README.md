@@ -26,7 +26,7 @@ dependencies: [
 ```
 
 `jpurnell/swift-cli-kit` is the public repository; each release lands there as one
-clean-history commit with its tag. `3.0.3` replaces a flaky SSH test and changes nothing in the library; `3.0.2` requires DesignTokens 0.29.1, so the package builds on toolchains older than Xcode 27 (3.0.1 was not enough). `3.0.0` makes `App.run` run an Elm-style loop, adds `Node.custom`, live themes, terminal colour detection and a widget playground, and renames `Theme`, `ColorRole` and `TypeRole` (see [the migration guide](Documentation/MigratingTo3Guide.md)); `2.8.0` raises the swift-crypto minimum to 5.1.2 and changes nothing else; `2.7.0` names text areas for accessibility (`TextArea(text:label:)`, and `Node.textArea` gains a `label`); `2.6.1` gives watchOS wheel pickers room to show their rows and gives tvOS controls accessibility labels; `2.6.0` adds watchOS 10 and tvOS 17, where `SwiftGUIKitSwiftUI` renders the whole scene with each platform's own controls, and takes the accent from the public `DesignTokens` package; `2.5.1` clears the macOS 26 SDK concurrency warnings in `SwiftUIRenderer`; `2.5.0` makes a local terminal's `nextKey()` cancellable and delivers a lone Escape; `2.4.0` adds `SSHServer.listen` (a server you can address and stop) and `ANSICodes.eraseLine`; `2.3.0` lets SSH sessions read keys (`await backend.nextKey()`); `2.2.1` makes `TestBackend.submitRender(_:)` public; `2.2.0` adds `SSHSession.clientIdentity` and
+clean-history commit with its tag. `3.1.0` reads ECDSA P-384 SSH host keys beside Ed25519 and makes the ephemeral host key P-384 (an existing Ed25519 key file loads as before); `3.0.3` replaces a flaky SSH test and changes nothing in the library; `3.0.2` requires DesignTokens 0.29.1, so the package builds on toolchains older than Xcode 27 (3.0.1 was not enough). `3.0.0` makes `App.run` run an Elm-style loop, adds `Node.custom`, live themes, terminal colour detection and a widget playground, and renames `Theme`, `ColorRole` and `TypeRole` (see [the migration guide](Documentation/MigratingTo3Guide.md)); `2.8.0` raises the swift-crypto minimum to 5.1.2 and changes nothing else; `2.7.0` names text areas for accessibility (`TextArea(text:label:)`, and `Node.textArea` gains a `label`); `2.6.1` gives watchOS wheel pickers room to show their rows and gives tvOS controls accessibility labels; `2.6.0` adds watchOS 10 and tvOS 17, where `SwiftGUIKitSwiftUI` renders the whole scene with each platform's own controls, and takes the accent from the public `DesignTokens` package; `2.5.1` clears the macOS 26 SDK concurrency warnings in `SwiftUIRenderer`; `2.5.0` makes a local terminal's `nextKey()` cancellable and delivers a lone Escape; `2.4.0` adds `SSHServer.listen` (a server you can address and stop) and `ANSICodes.eraseLine`; `2.3.0` lets SSH sessions read keys (`await backend.nextKey()`); `2.2.1` makes `TestBackend.submitRender(_:)` public; `2.2.0` adds `SSHSession.clientIdentity` and
 `AuthMode.verifier`; `2.1.0` is the first release whose floor is macOS 14; `2.0.0` needs macOS 15.
 
 Then depend on the products you need — `SwiftCLIKit` for the terminal layer,
@@ -83,6 +83,15 @@ including any password typed into it, could be decrypted by a future quantum com
 OpenSSH 10.1+ clients warn about this on every connection. If that matters for your
 deployment, put the app behind OpenSSH or behind TLS, both of which already negotiate hybrid
 post-quantum key exchange.
+
+**Host key.** A server other machines can reach should load its key from a file:
+`hostKeySource: .filePath("/etc/myapp/ssh_host_ecdsa_key")`, made with
+`ssh-keygen -t ecdsa -b 384 -N ""`. The file may hold an ECDSA P-384 key (since 3.1.0, and the
+recommended type; it is the strongest host key swift-nio-ssh presents that is read here) or an
+Ed25519 key; P-256 and P-521 are refused. Neither type is post-quantum. The package never
+replaces a key on its own: pointing an existing server at a new key file changes its host key,
+and every client must then replace its known-hosts entry. See "Host key sources" in
+[the guide](SwiftCLIKitGuide.md).
 
 A session reads what the client types with `await backend.nextKey()`, which returns `nil` when
 the client disconnects.

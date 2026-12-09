@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "ssh-host-key-ecdsa-p384",
+      "purpose": "The SSH server's host key, by which clients recognise the server: the recommended type for a key file since 3.1.0, and the type of the key generated in memory for one run when the configuration asks for an ephemeral key.",
+      "algorithm": "ECDSA over NIST P-384 with SHA-384 (ecdsa-sha2-nistp384, P384.Signing). Classical, not post-quantum. The loader reads this and Ed25519 and refuses ECDSA P-256 and P-521.",
+      "location": "An OpenSSH private key file that only its owner can read or write, on the machine that runs the server; the loader refuses a wider mode. An ephemeral key exists in memory only.",
+      "verifier": "SSH clients, against their known-hosts record",
+      "dictatedBy": "Our choice within what the library offers: P-384 is the interim above 256-bit curves, and the strongest host key type swift-nio-ssh 0.15.2 presents that the loader reads (its host keys are Ed25519 and ECDSA P-256, P-384 and P-521, read from its sources 2026-12-08; no post-quantum signature type). A post-quantum host key (OpenSSH's ssh-mldsa44-ed25519, see ssh-host-key-ed25519 for the sources) waits on swift-nio-ssh.",
+      "rotation": "Manual: generate a new key file, point the server at it, and have every client replace its known-hosts entry.",
+      "owner": "package maintainer",
+      "reviewBy": "2027-06-08",
+      "sourcePatterns": [
+        "Sources/SwiftCLIKitSSH/SSHHostKey.swift"
+      ]
+    },
+    {
+      "id": "ssh-host-key-ed25519",
+      "purpose": "An SSH server host key that already exists as an Ed25519 file. The loader still reads it so that a server keeps the identity its clients have recorded; nothing in the package creates an Ed25519 key any more (the ephemeral key was Ed25519 until 3.1.0 and is now ECDSA P-384; see ssh-host-key-ecdsa-p384).",
+      "algorithm": "Ed25519 (ssh-ed25519, Curve25519.Signing), a 256-bit curve. Read from existing key files only.",
+      "location": "An OpenSSH private key file that only its owner can read or write, on the machine that runs the server; the loader refuses a wider mode.",
+      "verifier": "SSH clients, against their known-hosts record",
+      "dictatedBy": "Interim exception: the operator's existing key file. Replacing it changes the server's host key, so every client must replace its known-hosts entry; that is the operator's decision to schedule, and the package never switches a key on its own. The stronger type the loader reads is ECDSA P-384 (ssh-host-key-ecdsa-p384), and new servers should use it. Library limit (read from the swift-nio-ssh 0.15.2 sources, NIOSSHPrivateKey.swift and NIOSSHPublicKey.swift, 2026-12-08): host keys are Ed25519 (RFC 8709) and ECDSA over P-256, P-384 and P-521 (RFC 5656), with a Secure Enclave P-256 variant on Apple platforms; no RSA and no post-quantum signature type. ECDSA P-384 is therefore the strongest classical step available here. Protocol status, from the OpenSSH release notes: a post-quantum host key type now exists. OpenSSH 10.4 (2026-07-06) added 'experimental support for a composite post-quantum signature scheme that combines ML-DSA 44 and Ed25519', and OpenSSH 10.6 (2026-10-06) enabled it as ssh-mldsa44-ed25519; it is specified in an Internet-Draft (draft-miller-sshm-mldsa44-ed25519-composite-sigs), not an RFC. So what prevents a post-quantum host key here is swift-nio-ssh, not the lack of any SSH signature type. Key exchange is separate and already hybrid in OpenSSH (openssh.org/pq.html): sntrup761x25519-sha512 by default since 9.0, mlkem768x25519-sha256 added in 9.9 and the default since 10.0. Sources read 2026-12-08.",
+      "rotation": "Manual: generate an ECDSA P-384 key file (ssh-keygen -t ecdsa -b 384 -N \"\"), point the server at it, and have every client replace its known-hosts entry.",
+      "owner": "package maintainer",
+      "reviewBy": "2027-06-08",
+      "sourcePatterns": [
+        "Sources/SwiftCLIKitSSH/SSHHostKey.swift"
+      ]
+    }
+  ]
+}

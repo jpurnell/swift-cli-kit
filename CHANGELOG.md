@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-08
+
+The SSH server reads ECDSA P-384 host keys, and the keys it generates are P-384. Additive: an Ed25519 key file loads exactly as before, no signature changed, and no existing server's host key changes unless its operator points it at a new file.
+
+### Added
+
+- **ECDSA P-384 host keys.** `SSHServer.HostKeySource.filePath` reads an unencrypted `ecdsa-sha2-nistp384` key in OpenSSH's format (`ssh-keygen -t ecdsa -b 384 -N ""`) as well as `ssh-ed25519`. P-384 is the strongest host key swift-nio-ssh 0.15.2 can present that the loader reads, and the recommended type for a new server; neither type is post-quantum. The file is checked as strictly as an Ed25519 one: the curve name is `nistp384` in both sections, the public point is the 97-byte uncompressed form (a compressed point is refused) and is the same in both sections, the private scalar is a well-formed positive SSH mpint (49, 48 or fewer bytes, all read; a negative value, an unnecessary leading zero, zero and anything over 48 bytes refused), the key swift-crypto derives from the scalar is byte for byte the stated point, and the padding is 1, 2, 3, …. The key is built with swift-crypto's `P384.Signing.PrivateKey`; the package does no curve arithmetic of its own.
+- **`SSHServer.HostKeySource.supportedKeyTypes`** (`["ecdsa-sha2-nistp384", "ssh-ed25519"]`), and **`SSHServer.HostKeyError` is `CustomStringConvertible`**: each case describes itself in a sentence, and `unsupportedKeyType` names the types that are read. No case was added or changed.
+- **`cryptography-inventory.json`.** Records the classical-algorithm uses in the package with an owner and a review date (2027-06-08), both in `SSHHostKey.swift`: the P-384 host key (recommended, and what the ephemeral key is) and the Ed25519 host key (existing key files only; an interim exception). swift-nio-ssh 0.15.2 offers Ed25519 and ECDSA P-256, P-384 and P-521 host keys and no post-quantum signature type. The `crypto-algorithm` checker reads the file and counts both `Curve25519.Signing` sites as covered.
+
+### Changed
+
+- **`.generateEphemeral` generates an ECDSA P-384 key** (it was Ed25519). An ephemeral key is new on every start, so this replaces no key a client could have recorded. A client configured to accept only `ssh-ed25519` host keys (`HostKeyAlgorithms`) will not connect to a server using the ephemeral key; give such a server a key file.
+
+### Not changed, and why
+
+- **P-256 and P-521 keys are still refused** (`unsupportedKeyType`). P-256 is a 256-bit curve like Ed25519, and the interim choice above 256 bits is P-384, so the loader reads one ECDSA curve.
+- **The package never changes a server's key.** It does not write, convert or migrate key files. Moving an existing server from Ed25519 to P-384 changes its host key: every client that has connected before refuses the connection until its known-hosts entry is replaced. That is the operator's change to plan; see "Host key sources" in `SwiftCLIKitGuide.md`.
+- **Still not post-quantum.** OpenSSH's `ssh-mldsa44-ed25519` host key type exists, but swift-nio-ssh cannot present it, and its key exchange is classical.
+
+### Tests
+
+- 28 tests (38 cases) in `SSHHostKeyP384Tests`, against keys `ssh-keygen` (OpenSSH 10.5p1) wrote: three P-384 keys chosen from 1,500 generated for the three mpint lengths of the scalar (49, 48 and 47 bytes), each compared with `ssh-keygen -y`'s output; an encrypted P-384 key; a P-521 key; and the existing P-256 one. The refusals start from those files with one field altered. One test completes key exchange against the in-process server with the P-384 key, which swift-nio-ssh's client reports only after verifying the server's signature with it.
+
 ## [3.0.3] - 2026-12-07
 
 ### Fixed

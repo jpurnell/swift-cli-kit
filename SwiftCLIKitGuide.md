@@ -1343,25 +1343,45 @@ warn on every connection. Where that matters, front the app with OpenSSH or TLS,
 negotiate hybrid post-quantum key exchange.
 
 Host key sources: `.generateEphemeral`, `.filePath(String)`. The host key is how clients
-recognize the server, so anything reachable from other machines should load one from a file:
+recognize the server, so anything reachable from other machines should load one from a file.
+For a new server, generate an ECDSA P-384 key:
 
 ```sh
-ssh-keygen -t ed25519 -N "" -f /etc/myapp/ssh_host_ed25519_key   # mode 0600, owner only
+ssh-keygen -t ecdsa -b 384 -N "" -f /etc/myapp/ssh_host_ecdsa_key   # mode 0600, owner only
 ```
 
 ```swift
 let server = SSHServer(
     host: "0.0.0.0",
-    hostKeySource: .filePath("/etc/myapp/ssh_host_ed25519_key"),
+    hostKeySource: .filePath("/etc/myapp/ssh_host_ecdsa_key"),
     configuration: SSHConfiguration(authMode: .publicKey)
 )
 ```
 
-`.filePath` reads an unencrypted Ed25519 key in OpenSSH's format and refuses a file other
-users can read, as OpenSSH does. A file it cannot use stops `start` with an
-`SSHServer.HostKeyError` before the server listens; it never falls back to an ephemeral key.
-`.generateEphemeral` presents a new key on every start, so clients cannot tell the server from
-an impersonator; a server bound beyond loopback with it logs a warning.
+`.filePath` reads an unencrypted ECDSA P-384 (`ecdsa-sha2-nistp384`, since 3.1.0) or Ed25519
+(`ssh-ed25519`) key in OpenSSH's format and refuses a file other users can read, as OpenSSH
+does. A file it cannot use stops `start` with an `SSHServer.HostKeyError` before the server
+listens; it never falls back to an ephemeral key. `SSHServer.HostKeySource.supportedKeyTypes`
+lists the two types, and the error's description names them when a file holds another.
+`.generateEphemeral` presents a new key on every start (P-384 since 3.1.0, Ed25519 before), so
+clients cannot tell the server from an impersonator; a server bound beyond loopback with it
+logs a warning.
+
+**Which key type.** Neither resists a quantum computer; that needs a post-quantum signature,
+which swift-nio-ssh 0.15.2 does not offer (it presents Ed25519 and ECDSA P-256, P-384 and
+P-521 host keys). P-384 is the stronger of the two types read and the recommended one for a
+new server. Ed25519, a 256-bit curve, is read so that a server which already has such a key
+keeps its identity. P-256 and P-521 keys are refused: P-256 is no stronger than Ed25519, and
+the interim choice above 256 bits is P-384, so the loader reads one ECDSA curve and no more.
+
+**Changing an existing server's key changes its identity.** The package never does this on its
+own: it does not generate a key file, convert one, or move a server from Ed25519 to P-384. An
+existing Ed25519 key file keeps loading exactly as before. If you point a running service at a
+new key file, every client that has connected before refuses the next connection with a "host
+key has changed" warning, which is the warning working as intended. Each client must then
+replace its known-hosts entry (`ssh-keygen -R <host>`, then connect and compare the fingerprint
+with the one `ssh-keygen -lf /etc/myapp/ssh_host_ecdsa_key.pub` prints on the server, obtained
+some way other than that connection). Plan the change and tell the server's users first.
 
 ---
 

@@ -65,21 +65,50 @@ public struct SSHServer: Sendable {
     /// warn if it ever changes, which is what stops another machine from impersonating the
     /// server and collecting the passwords sent to it.
     public enum HostKeySource: Sendable {
-        /// Generate an ephemeral Ed25519 key each time the server starts (development mode).
+        /// Generate an ephemeral ECDSA P-384 key each time the server starts (development mode).
         ///
         /// Clients see a new key after every restart, so they cannot tell the server from an
         /// impersonator, and users learn to accept the warning that would have caught one.
         /// Use it only where nothing untrusted can reach the port. A server bound to another
         /// address with this source logs a warning at startup.
+        ///
+        /// The key was Ed25519 before 3.1.0. Nothing recognises an ephemeral key from one start
+        /// to the next, so the change of type replaces no key a client could have kept.
         case generateEphemeral
         /// Load the host key from the given file path.
         ///
-        /// The file must be an unencrypted Ed25519 key in OpenSSH's format, readable and
-        /// writable only by its owner, as OpenSSH requires of its own host keys:
+        /// The file must be an unencrypted ECDSA P-384 (`ecdsa-sha2-nistp384`) or Ed25519
+        /// (`ssh-ed25519`) key in OpenSSH's format, readable and writable only by its owner, as
+        /// OpenSSH requires of its own host keys. For a new server, generate a P-384 key:
         ///
         /// ```sh
-        /// ssh-keygen -t ed25519 -N "" -f /path/to/ssh_host_ed25519_key
+        /// ssh-keygen -t ecdsa -b 384 -N "" -f /path/to/ssh_host_ecdsa_key
         /// ```
+        ///
+        /// ### Which key type
+        ///
+        /// Neither type resists a quantum computer. P-384 is the stronger of the two and the
+        /// strongest host key swift-nio-ssh can present, which offers Ed25519 and ECDSA over
+        /// P-256, P-384 and P-521 and no post-quantum signature. Ed25519 is a 256-bit curve and
+        /// is read so that servers which already have such a key keep their identity. P-256 is
+        /// refused because it is no stronger than Ed25519, and P-521 because the rule this
+        /// package follows names P-384 as the interim choice; reading one curve keeps the
+        /// loader to one ECDSA path. ``supportedKeyTypes`` lists what is read.
+        ///
+        /// ### Changing an existing server's key
+        ///
+        /// The server presents the key in the file it is given and nothing else: it never
+        /// generates a key file, converts one, or moves from one key type to another on its
+        /// own. An existing Ed25519 key keeps loading exactly as before.
+        ///
+        /// Pointing a running service at a new key, of either type, changes its host key.
+        /// Every client that has connected before will refuse the connection with a
+        /// "host key has changed" warning until its known-hosts entry is replaced
+        /// (`ssh-keygen -R <host>`, then connect and check the new fingerprint against one
+        /// obtained out of band, from `ssh-keygen -lf <key>.pub` on the server). Plan that
+        /// change and tell the server's users before making it.
+        ///
+        /// ### Failure
         ///
         /// A file that cannot be used stops ``SSHServer/start(sessionHandler:)`` with a
         /// ``SSHServer/HostKeyError`` before the server listens. It never falls back to an
