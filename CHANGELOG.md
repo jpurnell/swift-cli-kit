@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-13
+
+Dependency floor only. No source change and no API change.
+
+### Changed
+
+- **DesignTokens is now required from 1.0.0** (was 0.29.2). `from: "0.29.2"` caps below 1.0, so a package that also
+  depends on DesignTokens 1.x could not resolve alongside this one; `swift-cli-kit-auth` needs this release for that
+  reason. A full `swift package update` resolves DesignTokens 1.1.0, and the lockfile pins it. Other floating pins moved
+  in the same update (swift-crypto 5.2.0, swift-nio 2.106.0, swift-nio-ssh 0.15.4, swift-system 1.9.1, swift-asn1).
+  On macOS with Swift 6.4.3 the build is clean and all 1,343 tests pass; no fixture needed regenerating.
+
 ## [3.1.1] - 2026-12-08
 
 The package builds on Linux again. No source change and no API change.

@@ -42,7 +42,7 @@ let package = Package(
         // Linux, so it is the minimum: a lower one resolves a version a Linux consumer cannot build. SwiftGUIKit's
         // terminal resolver reads the accent from it, so one accent decision reaches every surface.
         // Public repository, fetched over HTTPS like the rest of the fleet.
-        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "0.29.2"),
+        .package(url: "https://github.com/jpurnell/DesignTokens.git", from: "1.0.0"),
     ],
     targets: [
         .target(
